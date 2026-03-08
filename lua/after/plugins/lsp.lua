@@ -1,0 +1,570 @@
+return {
+	-- =================== LSP CORE (SILENT + PRETTY) ===================
+	-- {
+	-- 	"neovim/nvim-lspconfig",
+	-- 	event = "VeryLazy",
+	-- 	dependencies = {
+	-- 		{ "williamboman/mason.nvim", cmd = { "Mason", "MasonInstall", "MasonInstallAll", "MasonUpdate" } },
+	-- 		"williamboman/mason-lspconfig.nvim",
+	-- 		"WhoIsSethDaniel/mason-tool-installer.nvim",
+	-- 		{
+	-- 			"j-hui/fidget.nvim",
+	-- 			opts = {},
+	-- 			enabled = false,
+	-- 		},
+	-- 		"hrsh7th/cmp-nvim-lsp",
+	-- 		"nvim-telescope/telescope.nvim",
+	-- 		"nvim-telescope/telescope-ui-select.nvim",
+	-- 	},
+	-- 	config = function()
+	-- 		-- COMPLETE MESSAGE SUPPRESSION
+	-- 		vim.opt.more = false
+	-- 		vim.opt.shortmess:append("FWIcaATI")
+	--
+	-- 		-- DISABLE ALL LSP LOGGING
+	-- 		vim.lsp.set_log_level("OFF")
+	--
+	-- 		-- SUPPRESS ALL NOTIFICATIONS
+	-- 		local original_notify = vim.notify
+	-- 		vim.notify = function(msg, level, opts)
+	-- 			-- Block ALL LSP-related messages
+	-- 			if
+	-- 				msg
+	-- 				and (
+	-- 					string.find(msg, "LSP")
+	-- 					or string.find(msg, "gopls")
+	-- 					or string.find(msg, "RPC")
+	-- 					or string.find(msg, "expected")
+	-- 					or string.find(msg, "Error")
+	-- 					or string.find(msg, "code_name")
+	-- 					or string.find(msg, "diagnostic")
+	-- 					or string.find(msg, "rust")
+	-- 					or string.find(msg, "clangd")
+	-- 					or string.find(msg, "pyright")
+	-- 				)
+	-- 			then
+	-- 				return -- BLOCK IT
+	-- 			end
+	-- 			return original_notify(msg, level, opts)
+	-- 		end
+	--
+	-- 		-- Only close quickfix/loclist windows if they're diagnostic-related
+	-- 		vim.api.nvim_create_autocmd("BufWinEnter", {
+	-- 			callback = function()
+	-- 				local buf = vim.api.nvim_get_current_buf()
+	-- 				local ft = vim.api.nvim_buf_get_option(buf, "filetype")
+	-- 				if ft == "qf" then
+	-- 					vim.schedule(function()
+	-- 						pcall(vim.cmd, "close")
+	-- 					end)
+	-- 				end
+	-- 			end,
+	-- 		})
+	--
+	-- 		-- SILENT MESSAGE HANDLER
+	-- 		local function silent_handler() end
+	--
+	-- 		-- PRETTY LSP HANDLERS (styled borders and colors with TITLE BARS)
+	-- 		-- Define them early but they'll be set again in LspAttach
+	-- 		local function setup_hover_handler()
+	-- 			vim.lsp.handlers["textDocument/hover"] = function(_, result, ctx, config)
+	-- 				config = config or {}
+	-- 				config.focus_id = ctx.method
+	-- 				config.border = {
+	-- 					{ "╭", "FloatBorder" },
+	-- 					{ "─", "FloatBorder" },
+	-- 					{ "╮", "FloatBorder" },
+	-- 					{ "│", "FloatBorder" },
+	-- 					{ "╯", "FloatBorder" },
+	-- 					{ "─", "FloatBorder" },
+	-- 					{ "╰", "FloatBorder" },
+	-- 					{ "│", "FloatBorder" },
+	-- 				}
+	-- 				config.max_width = 100
+	-- 				config.max_height = 30
+	-- 				config.focusable = true
+	-- 				config.close_events = { "BufLeave", "CursorMoved", "InsertEnter" }
+	--
+	-- 				if not result or not result.contents then
+	-- 					return
+	-- 				end
+	-- 				local markdown_lines = vim.lsp.util.convert_input_to_markdown_lines(result.contents)
+	-- 				markdown_lines = vim.lsp.util.trim_empty_lines(markdown_lines)
+	-- 				if vim.tbl_isempty(markdown_lines) then
+	-- 					return
+	-- 				end
+	--
+	-- 				config.title = { { " 󰋼 Documentation ", "FloatTitle" } }
+	-- 				config.title_pos = "center"
+	--
+	-- 				return vim.lsp.util.open_floating_preview(markdown_lines, "markdown", config)
+	-- 			end
+	--
+	-- 			vim.lsp.handlers["textDocument/signatureHelp"] = function(_, result, ctx, config)
+	-- 				config = config or {}
+	-- 				config.focus_id = ctx.method
+	-- 				config.border = {
+	-- 					{ "╭", "FloatBorder" },
+	-- 					{ "─", "FloatBorder" },
+	-- 					{ "╮", "FloatBorder" },
+	-- 					{ "│", "FloatBorder" },
+	-- 					{ "╯", "FloatBorder" },
+	-- 					{ "─", "FloatBorder" },
+	-- 					{ "╰", "FloatBorder" },
+	-- 					{ "│", "FloatBorder" },
+	-- 				}
+	-- 				config.focusable = false
+	-- 				config.relative = "cursor"
+	-- 				config.silent = true
+	--
+	-- 				if not result or not result.signatures or not result.signatures[1] then
+	-- 					return
+	-- 				end
+	--
+	-- 				config.title = { { " 󰊕 Signature ", "FloatTitle" } }
+	-- 				config.title_pos = "center"
+	--
+	-- 				return vim.lsp.handlers.signature_help(_, result, ctx, config)
+	-- 			end
+	-- 		end
+	--
+	-- 		-- Set handlers initially
+	-- 		setup_hover_handler()
+	--
+	-- 		-- Tokyo Night Storm Colors
+	-- 		local colors = {
+	-- 			error = "#f7768e",
+	-- 			warn = "#e0af68",
+	-- 			info = "#7dcfff",
+	-- 			hint = "#1abc9c",
+	-- 			bg_dark = "#1f2335",
+	-- 			bg_highlight = "#292e42",
+	-- 			blue = "#7aa2f7",
+	-- 			cyan = "#7dcfff",
+	-- 			fg = "#c0caf5",
+	-- 		}
+	--
+	-- 		-- PRETTY LSP HANDLERS (styled borders and colors with TITLE BARS)
+	-- 		vim.lsp.handlers["textDocument/hover"] = function(_, result, ctx, config)
+	-- 			config = config or {}
+	-- 			config.focus_id = ctx.method
+	-- 			config.border = {
+	-- 				{ "╭", "FloatBorder" },
+	-- 				{ "─", "FloatBorder" },
+	-- 				{ "╮", "FloatBorder" },
+	-- 				{ "│", "FloatBorder" },
+	-- 				{ "╯", "FloatBorder" },
+	-- 				{ "─", "FloatBorder" },
+	-- 				{ "╰", "FloatBorder" },
+	-- 				{ "│", "FloatBorder" },
+	-- 			}
+	-- 			config.max_width = 100
+	-- 			config.max_height = 30
+	-- 			config.focusable = true
+	-- 			config.close_events = { "BufLeave", "CursorMoved", "InsertEnter" }
+	--
+	-- 			-- Add title bar
+	-- 			if not result or not result.contents then
+	-- 				return
+	-- 			end
+	-- 			local markdown_lines = vim.lsp.util.convert_input_to_markdown_lines(result.contents)
+	-- 			markdown_lines = vim.lsp.util.trim_empty_lines(markdown_lines)
+	-- 			if vim.tbl_isempty(markdown_lines) then
+	-- 				return
+	-- 			end
+	--
+	-- 			-- Set title
+	-- 			config.title = { { " 󰋼 Documentation ", "FloatTitle" } }
+	-- 			config.title_pos = "center"
+	--
+	-- 			return vim.lsp.util.open_floating_preview(markdown_lines, "markdown", config)
+	-- 		end
+	--
+	-- 		vim.lsp.handlers["textDocument/signatureHelp"] = function(_, result, ctx, config)
+	-- 			config = config or {}
+	-- 			config.focus_id = ctx.method
+	-- 			config.border = {
+	-- 				{ "╭", "FloatBorder" },
+	-- 				{ "─", "FloatBorder" },
+	-- 				{ "╮", "FloatBorder" },
+	-- 				{ "│", "FloatBorder" },
+	-- 				{ "╯", "FloatBorder" },
+	-- 				{ "─", "FloatBorder" },
+	-- 				{ "╰", "FloatBorder" },
+	-- 				{ "│", "FloatBorder" },
+	-- 			}
+	-- 			config.focusable = false
+	-- 			config.relative = "cursor"
+	-- 			config.silent = true
+	--
+	-- 			-- Add title bar
+	-- 			if not result or not result.signatures or not result.signatures[1] then
+	-- 				return
+	-- 			end
+	--
+	-- 			config.title = { { " 󰊕 Signature ", "FloatTitle" } }
+	-- 			config.title_pos = "center"
+	--
+	-- 			return vim.lsp.handlers.signature_help(_, result, ctx, config)
+	-- 		end
+	--
+	-- 		-- PRETTY DIAGNOSTIC CONFIG (minimal, clean, styled)
+	-- 		vim.diagnostic.config({
+	-- 			virtual_text = {
+	-- 				prefix = "●",
+	-- 				spacing = 4,
+	-- 				severity = { min = vim.diagnostic.severity.WARN },
+	-- 			},
+	-- 			signs = true,
+	-- 			underline = true,
+	-- 			update_in_insert = false,
+	-- 			severity_sort = true,
+	-- 			float = {
+	-- 				border = "rounded",
+	-- 				source = "if_many",
+	-- 				header = "",
+	-- 				prefix = function(diagnostic)
+	-- 					local level = vim.diagnostic.severity[diagnostic.severity]
+	-- 					local prefix_icon = {
+	-- 						ERROR = " ",
+	-- 						WARN = " ",
+	-- 						INFO = " ",
+	-- 						HINT = " ",
+	-- 					}
+	-- 					return prefix_icon[level] .. " ", "Diagnostic" .. level:gsub("^%l", string.upper)
+	-- 				end,
+	-- 				focusable = true,
+	-- 				style = "minimal",
+	-- 			},
+	-- 		})
+	--
+	-- 		-- PRETTY DIAGNOSTIC SIGNS
+	-- 		local signs = { Error = " ", Warn = " ", Hint = " ", Info = " " }
+	-- 		for type, icon in pairs(signs) do
+	-- 			local hl = "DiagnosticSign" .. type
+	-- 			vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
+	-- 		end
+	--
+	-- 		-- PRETTY HIGHLIGHTS
+	-- 		vim.api.nvim_set_hl(0, "DiagnosticVirtualTextError", { fg = colors.error, bg = "NONE", italic = true })
+	-- 		vim.api.nvim_set_hl(0, "DiagnosticVirtualTextWarn", { fg = colors.warn, bg = "NONE", italic = true })
+	-- 		vim.api.nvim_set_hl(0, "DiagnosticVirtualTextInfo", { fg = colors.info, bg = "NONE", italic = true })
+	-- 		vim.api.nvim_set_hl(0, "DiagnosticVirtualTextHint", { fg = colors.hint, bg = "NONE", italic = true })
+	-- 		vim.api.nvim_set_hl(0, "NormalFloat", { fg = colors.fg, bg = colors.bg_dark })
+	-- 		vim.api.nvim_set_hl(0, "FloatBorder", { fg = colors.cyan, bg = colors.bg_dark })
+	-- 		vim.api.nvim_set_hl(0, "FloatTitle", { fg = colors.bg_dark, bg = colors.cyan, bold = true })
+	--
+	-- 		-- LSP Attach keybindings
+	-- 		vim.api.nvim_create_autocmd("LspAttach", {
+	-- 			group = vim.api.nvim_create_augroup("tokyonight-lsp-attach", { clear = true }),
+	-- 			callback = function(event)
+	-- 				-- Set handlers INSIDE LspAttach to ensure they're not overridden
+	-- 				vim.lsp.handlers["textDocument/hover"] = function(_, result, ctx, config)
+	-- 					config = config or {}
+	-- 					config.focus_id = ctx.method
+	-- 					config.border = {
+	-- 						{ "╭", "FloatBorder" },
+	-- 						{ "─", "FloatBorder" },
+	-- 						{ "╮", "FloatBorder" },
+	-- 						{ "│", "FloatBorder" },
+	-- 						{ "╯", "FloatBorder" },
+	-- 						{ "─", "FloatBorder" },
+	-- 						{ "╰", "FloatBorder" },
+	-- 						{ "│", "FloatBorder" },
+	-- 					}
+	-- 					config.max_width = 100
+	-- 					config.max_height = 30
+	-- 					config.focusable = true
+	-- 					config.close_events = { "BufLeave", "CursorMoved", "InsertEnter" }
+	--
+	-- 					if not result or not result.contents then
+	-- 						return
+	-- 					end
+	-- 					local markdown_lines = vim.lsp.util.convert_input_to_markdown_lines(result.contents)
+	-- 					markdown_lines = vim.lsp.util.trim_empty_lines(markdown_lines)
+	-- 					if vim.tbl_isempty(markdown_lines) then
+	-- 						return
+	-- 					end
+	--
+	-- 					config.title = { { " 󰋼 Documentation ", "FloatTitle" } }
+	-- 					config.title_pos = "center"
+	--
+	-- 					return vim.lsp.util.open_floating_preview(markdown_lines, "markdown", config)
+	-- 				end
+	--
+	-- 				vim.lsp.handlers["textDocument/signatureHelp"] = function(_, result, ctx, config)
+	-- 					config = config or {}
+	-- 					config.focus_id = ctx.method
+	-- 					config.border = {
+	-- 						{ "╭", "FloatBorder" },
+	-- 						{ "─", "FloatBorder" },
+	-- 						{ "╮", "FloatBorder" },
+	-- 						{ "│", "FloatBorder" },
+	-- 						{ "╯", "FloatBorder" },
+	-- 						{ "─", "FloatBorder" },
+	-- 						{ "╰", "FloatBorder" },
+	-- 						{ "│", "FloatBorder" },
+	-- 					}
+	-- 					config.focusable = false
+	-- 					config.relative = "cursor"
+	-- 					config.silent = true
+	--
+	-- 					if not result or not result.signatures or not result.signatures[1] then
+	-- 						return
+	-- 					end
+	--
+	-- 					config.title = { { " 󰊕 Signature ", "FloatTitle" } }
+	-- 					config.title_pos = "center"
+	--
+	-- 					return vim.lsp.handlers.signature_help(_, result, ctx, config)
+	-- 				end
+	--
+	-- 				local map = function(keys, func, desc)
+	-- 					vim.keymap.set("n", keys, func, { buffer = event.buf, desc = "LSP: " .. desc })
+	-- 				end
+	--
+	-- 				-- Telescope nav
+	-- 				map("gd", require("telescope.builtin").lsp_definitions, "[G]oto [D]efinition")
+	-- 				map("gr", require("telescope.builtin").lsp_references, "[G]oto [R]eferences")
+	-- 				map("gI", require("telescope.builtin").lsp_implementations, "[G]oto [I]mplementation")
+	-- 				map("<leader>D", require("telescope.builtin").lsp_type_definitions, "[T]ype [D]efinition")
+	-- 				map("<leader>ds", require("telescope.builtin").lsp_document_symbols, "[D]ocument [S]ymbols")
+	-- 				map(
+	-- 					"<leader>ws",
+	-- 					require("telescope.builtin").lsp_dynamic_workspace_symbols,
+	-- 					"[W]orkspace [S]ymbols"
+	-- 				)
+	--
+	-- 				-- Core LSP actions
+	-- 				map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
+	-- 				map("<leader>hr", vim.lsp.buf.hover, "[H]over Documentation")
+	-- 				map("K", vim.lsp.buf.hover, "Hover Documentation")
+	-- 				map("gD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
+	-- 				map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction")
+	--
+	-- 				-- Diagnostics
+	-- 				map("<leader>q", function()
+	-- 					require("telescope.builtin").diagnostics({
+	-- 						bufnr = 0,
+	-- 						severity_limit = vim.diagnostic.severity.HINT,
+	-- 					})
+	-- 				end, "Buffer Diagnostics")
+	--
+	-- 				map("<leader>Q", require("telescope.builtin").diagnostics, "Workspace Diagnostics")
+	--
+	-- 				map("]d", vim.diagnostic.goto_next, "Next Diagnostic")
+	-- 				map("[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
+	--
+	-- 				map("<leader>e", function()
+	-- 					vim.diagnostic.open_float({
+	-- 						bufnr = 0,
+	-- 						scope = "line",
+	-- 						focusable = true,
+	-- 						close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
+	-- 						border = "rounded",
+	-- 						source = true,
+	-- 						prefix = "",
+	-- 						header = "",
+	-- 						format = function(diagnostic)
+	-- 							return diagnostic.message
+	-- 						end,
+	-- 					})
+	-- 				end, "Show Diagnostic")
+	--
+	-- 				-- Signature help
+	-- 				vim.keymap.set(
+	-- 					{ "i", "n" },
+	-- 					"<C-k>",
+	-- 					vim.lsp.buf.signature_help,
+	-- 					{ buffer = event.buf, desc = "Signature Help" }
+	-- 				)
+	--
+	-- 				-- Document highlight on cursor hold
+	-- 				local client = vim.lsp.get_client_by_id(event.data.client_id)
+	-- 				if client and client.server_capabilities.documentHighlightProvider then
+	-- 					local highlight_augroup = vim.api.nvim_create_augroup("lsp-highlight", { clear = false })
+	-- 					vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
+	-- 						buffer = event.buf,
+	-- 						group = highlight_augroup,
+	-- 						callback = vim.lsp.buf.document_highlight,
+	-- 					})
+	--
+	-- 					vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
+	-- 						buffer = event.buf,
+	-- 						group = highlight_augroup,
+	-- 						callback = vim.lsp.buf.clear_references,
+	-- 					})
+	-- 				end
+	-- 			end,
+	-- 		})
+	--
+	-- 		-- Capabilities
+	-- 		local capabilities = vim.tbl_deep_extend(
+	-- 			"force",
+	-- 			vim.lsp.protocol.make_client_capabilities(),
+	-- 			require("cmp_nvim_lsp").default_capabilities()
+	-- 		)
+	--
+	-- 		-- Server configurations with COMPLETE MESSAGE SUPPRESSION
+	-- 		local servers = {
+	-- 			gopls = {
+	-- 				cmd = { "gopls" },
+	-- 				handlers = {
+	-- 					["window/showMessage"] = silent_handler,
+	-- 					["window/logMessage"] = silent_handler,
+	-- 					["window/showMessageRequest"] = silent_handler,
+	-- 					["$/logTrace"] = silent_handler,
+	-- 					["$/progress"] = silent_handler,
+	-- 					["textDocument/publishDiagnostics"] = silent_handler,
+	-- 					["gopls/log"] = silent_handler,
+	-- 				},
+	-- 				settings = {
+	-- 					gopls = {
+	-- 						verboseOutput = false,
+	-- 						analyses = { unusedparams = false, shadow = false },
+	-- 						staticcheck = false,
+	-- 						completeUnimported = true,
+	-- 						usePlaceholders = true,
+	-- 						codelenses = { generate = false, references = false },
+	-- 						hints = {
+	-- 							assignVariableTypes = false,
+	-- 							compositeLiteralFields = false,
+	-- 							compositeLiteralTypes = false,
+	-- 							constantValues = false,
+	-- 							functionTypeParameters = false,
+	-- 							parameterNames = false,
+	-- 							rangeVariableTypes = false,
+	-- 						},
+	-- 					},
+	-- 				},
+	-- 				capabilities = capabilities,
+	-- 			},
+	--
+	-- 			rust_analyzer = {
+	-- 				handlers = {
+	-- 					["window/showMessage"] = silent_handler,
+	-- 					["window/logMessage"] = silent_handler,
+	-- 					["textDocument/publishDiagnostics"] = silent_handler,
+	-- 					["$/progress"] = silent_handler,
+	-- 				},
+	-- 				capabilities = capabilities,
+	-- 				settings = {
+	-- 					["rust-analyzer"] = {
+	-- 						inlayHints = {
+	-- 							bindingModeHints = { enable = false },
+	-- 							chainingHints = { enable = false },
+	-- 							closingBraceHints = { enable = false },
+	-- 							closureReturnTypeHints = { enable = "never" },
+	-- 							lifetimeElisionHints = { enable = "never" },
+	-- 							maxLength = 25,
+	-- 							parameterHints = { enable = false },
+	-- 							reborrowHints = { enable = "never" },
+	-- 							renderColons = true,
+	-- 							typeHints = { enable = false },
+	-- 						},
+	-- 					},
+	-- 				},
+	-- 			},
+	--
+	-- 			pyright = {
+	-- 				handlers = {
+	-- 					["window/showMessage"] = silent_handler,
+	-- 					["window/logMessage"] = silent_handler,
+	-- 					["textDocument/publishDiagnostics"] = silent_handler,
+	-- 					["$/progress"] = silent_handler,
+	-- 				},
+	-- 				capabilities = capabilities,
+	-- 				settings = {
+	-- 					python = {
+	-- 						analysis = {
+	-- 							inlayHints = {
+	-- 								variableTypes = false,
+	-- 								functionReturnTypes = false,
+	-- 								parameterNames = false,
+	-- 								parameterTypes = false,
+	-- 							},
+	-- 						},
+	-- 					},
+	-- 				},
+	-- 			},
+	--
+	-- 			clangd = {
+	-- 				handlers = {
+	-- 					["window/showMessage"] = silent_handler,
+	-- 					["window/logMessage"] = silent_handler,
+	-- 					["textDocument/publishDiagnostics"] = silent_handler,
+	-- 					["$/progress"] = silent_handler,
+	-- 				},
+	-- 				capabilities = capabilities,
+	-- 				cmd = {
+	-- 					"clangd",
+	-- 					"--background-index",
+	-- 					"--clang-tidy",
+	-- 					"--header-insertion=iwyu",
+	-- 					"--completion-style=detailed",
+	-- 					"--function-arg-placeholders",
+	-- 					"--fallback-style={ BasedOnStyle: LLVM, IndentWidth: 8, TabWidth: 8, UseTab: Never }",
+	-- 					"--enable-config",
+	-- 					"--log=error",
+	-- 				},
+	-- 				init_options = {
+	-- 					usePlaceholders = true,
+	-- 					completeUnimported = true,
+	-- 					clangdFileStatus = false,
+	-- 				},
+	-- 			},
+	--
+	-- 			lua_ls = {
+	-- 				handlers = {
+	-- 					["window/showMessage"] = silent_handler,
+	-- 					["window/logMessage"] = silent_handler,
+	-- 					["textDocument/publishDiagnostics"] = silent_handler,
+	-- 					["$/progress"] = silent_handler,
+	-- 				},
+	-- 				capabilities = capabilities,
+	-- 				settings = {
+	-- 					Lua = {
+	-- 						runtime = { version = "LuaJIT" },
+	-- 						workspace = {
+	-- 							checkThirdParty = false,
+	-- 							library = {
+	-- 								"${3rd}/luv/library",
+	-- 								unpack(vim.api.nvim_get_runtime_file("", true)),
+	-- 							},
+	-- 						},
+	-- 						completion = { callSnippet = "Replace" },
+	-- 						telemetry = { enable = false },
+	-- 						diagnostics = { globals = { "vim" } },
+	-- 						hint = { enable = false },
+	-- 					},
+	-- 				},
+	-- 			},
+	-- 		}
+	--
+	-- 		-- Mason bootstrap & ensure tools
+	-- 		require("mason").setup()
+	-- 		local ensure = vim.tbl_keys(servers)
+	-- 		vim.list_extend(ensure, { "stylua", "clang-format", "ruff" })
+	-- 		require("mason-tool-installer").setup({ ensure_installed = ensure })
+	--
+	-- 		require("mason-lspconfig").setup({
+	-- 			handlers = {
+	-- 				function(server_name)
+	-- 					local server = servers[server_name]
+	-- 						or {
+	-- 							capabilities = capabilities,
+	-- 							handlers = {
+	-- 								["window/showMessage"] = silent_handler,
+	-- 								["window/logMessage"] = silent_handler,
+	-- 								["textDocument/publishDiagnostics"] = silent_handler,
+	-- 								["$/progress"] = silent_handler,
+	-- 							},
+	-- 						}
+	-- 					server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
+	-- 					require("lspconfig")[server_name].setup(server)
+	-- 				end,
+	-- 			},
+	-- 		})
+	-- 	end,
+	-- },
+}
