@@ -1,3 +1,17 @@
+vim.lsp.handlers["textDocument/signatureHelp"] = function(err, result, ctx, config)
+	return vim.lsp.handlers.signature_help(
+		err,
+		result,
+		ctx,
+		vim.tbl_deep_extend("force", config or {}, {
+			border = "rounded",
+			focusable = false,
+			relative = "cursor",
+			title = "  󰊕 Signature ",
+		})
+	)
+end
+
 return {
 	-- ══════════════════════════════════════════════════════════════════════
 	--  CONFORM
@@ -7,11 +21,13 @@ return {
 		event = "BufWritePre",
 		opts = {
 			formatters_by_ft = {
+				kotlin = { "ktfmt" },
 				cpp = { "clang_format" },
 				c = { "clang_format" },
 				go = { "gofumpt", "goimports" },
 				python = { "black", "ruff" },
 				lua = { "stylua" },
+				ocaml = { "ocamlformat" },
 			},
 			format_on_save = {
 				timeout_ms = 500,
@@ -27,56 +43,18 @@ return {
 		"stevearc/dressing.nvim",
 		event = "VeryLazy",
 		opts = function()
-			-- ── Storm palette ─────────────────────────────────────────────
-			local s = {
-				bg_dark = "#1f2335",
-				bg_mid = "#2a2f45",
-				bg_float = "#1a1e2e",
-				fg = "#c0caf5",
-				fg_dim = "#a9b1d6",
-				fg_ghost = "#565f89",
-				blue = "#7aa2f7",
-				blue_deep = "#3d59a1",
-				cyan = "#7dcfff",
-				magenta = "#bb9af7",
-				magenta_dim = "#4e3d7a",
-				orange = "#ff9e64",
-			}
-
-			local function set_hl()
-				-- Input popup — prompt zone feel (bg_mid like lualine prompt)
-				vim.api.nvim_set_hl(0, "DressingInputNormal", { fg = s.fg, bg = s.bg_mid })
-				vim.api.nvim_set_hl(0, "DressingInputBorder", { fg = s.bg_mid, bg = s.bg_mid })
-				-- Title pill: magenta (matches tmux session pill)
-				vim.api.nvim_set_hl(0, "DressingInputTitle", { fg = s.bg_dark, bg = s.magenta, bold = true })
-				vim.api.nvim_set_hl(0, "DressingInputCursorLine", { bg = s.bg_dark })
-				-- Select popup
-				vim.api.nvim_set_hl(0, "DressingSelectNormal", { fg = s.fg_dim, bg = s.bg_dark })
-				vim.api.nvim_set_hl(0, "DressingSelectBorder", { fg = s.bg_dark, bg = s.bg_dark })
-				vim.api.nvim_set_hl(0, "DressingSelectTitle", { fg = s.bg_dark, bg = s.cyan, bold = true })
-			end
-
-			set_hl()
-			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_hl })
-
 			return {
 				input = {
 					enabled = true,
 					default_prompt = "  ",
 					title_pos = "center",
-					border = "none",
+					border = "rounded",
 					relative = "cursor",
 					prefer_width = 50,
 					max_width = { 140, 0.9 },
 					min_width = { 20, 0.2 },
 					win_options = {
 						winblend = 0,
-						winhighlight = table.concat({
-							"Normal:DressingInputNormal",
-							"FloatBorder:DressingInputBorder",
-							"FloatTitle:DressingInputTitle",
-							"CursorLine:DressingInputCursorLine",
-						}, ","),
 					},
 					mappings = {
 						n = { ["<Esc>"] = "Close", ["<CR>"] = "Confirm" },
@@ -92,20 +70,14 @@ return {
 					enabled = true,
 					backend = { "telescope", "builtin" },
 					builtin = {
-						border = "none",
+						border = "rounded",
 						relative = "editor",
 						win_options = {
 							winblend = 0,
-							winhighlight = table.concat({
-								"Normal:DressingSelectNormal",
-								"FloatBorder:DressingSelectBorder",
-								"FloatTitle:DressingSelectTitle",
-							}, ","),
 						},
 					},
 					telescope = require("telescope.themes").get_dropdown({
-						-- Borderless, matches telescope config
-						borderchars = { " ", " ", " ", " ", " ", " ", " ", " " },
+						borderchars = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
 						layout_config = { width = 0.55, height = 0.45 },
 					}),
 				},
@@ -135,89 +107,6 @@ return {
 			local types = require("cmp.types")
 			local luasnip = require("luasnip")
 			local lspkind = require("lspkind")
-
-			-- ── Storm palette ─────────────────────────────────────────────
-			local s = {
-				bg = "#24283b",
-				bg_dark = "#1f2335",
-				bg_mid = "#2a2f45",
-				bg_float = "#1a1e2e",
-				bg_sel = "#2d3f76", -- blue_muted, for selection bg
-				fg = "#c0caf5",
-				fg_dim = "#a9b1d6",
-				fg_ghost = "#565f89",
-				blue = "#7aa2f7",
-				blue_bright = "#adc5ff",
-				blue_deep = "#3d59a1",
-				cyan = "#7dcfff",
-				teal = "#1abc9c",
-				green = "#9ece6a",
-				magenta = "#bb9af7",
-				orange = "#ff9e64",
-				red = "#f7768e",
-				yellow = "#e0af68",
-				purple = "#9d7cd8",
-			}
-
-			local function set_hl()
-				-- Window chrome — borderless color blocks
-				vim.api.nvim_set_hl(0, "CmpNormal", { fg = s.fg_dim, bg = s.bg_float })
-				vim.api.nvim_set_hl(0, "CmpBorder", { fg = s.bg_float, bg = s.bg_float })
-				vim.api.nvim_set_hl(0, "CmpDocNormal", { fg = s.fg_dim, bg = s.bg_dark })
-				vim.api.nvim_set_hl(0, "CmpDocBorder", { fg = s.bg_dark, bg = s.bg_dark })
-
-				-- Selection — blue_muted bg, bright fg (matches lualine active segment)
-				vim.api.nvim_set_hl(0, "CmpSel", { fg = s.blue_bright, bg = s.bg_sel, bold = true })
-
-				-- Fuzzy match highlights — orange pop (matches lualine matching)
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = s.orange, bold = true })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = s.yellow, bold = true })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrDeprecated", { fg = s.fg_ghost, strikethrough = true })
-
-				-- Source label
-				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = s.fg_ghost, italic = true })
-
-				-- Kind colors — each maps to a semantic Storm color
-				local kinds = {
-					Function = s.magenta,
-					Method = s.magenta,
-					Constructor = s.blue,
-					Class = s.yellow,
-					Interface = s.yellow,
-					Struct = s.yellow,
-					TypeParameter = s.yellow,
-					Variable = s.cyan,
-					Field = s.cyan,
-					Property = s.cyan,
-					Enum = s.orange,
-					EnumMember = s.orange,
-					Constant = s.orange,
-					Snippet = s.green,
-					Text = s.fg_dim,
-					Module = s.blue,
-					File = s.blue,
-					Folder = s.blue,
-					Keyword = s.red,
-					Operator = s.red,
-					Reference = s.teal,
-					Event = s.purple,
-					Color = s.teal,
-					Unit = s.orange,
-					Value = s.orange,
-				}
-				for kind, color in pairs(kinds) do
-					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind, { fg = color })
-				end
-
-				-- Pmenu fallbacks
-				vim.api.nvim_set_hl(0, "Pmenu", { fg = s.fg_dim, bg = s.bg_float })
-				vim.api.nvim_set_hl(0, "PmenuSel", { fg = s.blue_bright, bg = s.bg_sel, bold = true })
-				vim.api.nvim_set_hl(0, "PmenuSbar", { bg = s.bg_mid })
-				vim.api.nvim_set_hl(0, "PmenuThumb", { bg = s.blue_deep })
-			end
-
-			set_hl()
-			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_hl })
 
 			require("luasnip.loaders.from_vscode").lazy_load()
 
@@ -496,6 +385,49 @@ return {
 				},
 			})
 
+			-- ── CMP highlights (tokyonight-flavored) ──────────────────────
+			local function set_cmp_hl()
+				-- Menu background
+				vim.api.nvim_set_hl(0, "CmpPmenu", { bg = "#16161e" })
+				vim.api.nvim_set_hl(0, "CmpPmenuBorder", { fg = "#3b4261", bg = "#16161e" })
+				vim.api.nvim_set_hl(0, "CmpSel", { bg = "#292e42", bold = true })
+				vim.api.nvim_set_hl(0, "CmpDoc", { bg = "#16161e" })
+				vim.api.nvim_set_hl(0, "CmpDocBorder", { fg = "#3b4261", bg = "#16161e" })
+
+				-- Kind icon colors — each kind gets its own color
+				vim.api.nvim_set_hl(0, "CmpItemKindFunction", { fg = "#7aa2f7", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindMethod", { fg = "#7aa2f7", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindConstructor", { fg = "#7aa2f7", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindVariable", { fg = "#7dcfff", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindField", { fg = "#7dcfff", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindProperty", { fg = "#7dcfff", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindClass", { fg = "#e0af68", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindStruct", { fg = "#e0af68", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindInterface", { fg = "#e0af68", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindModule", { fg = "#e0af68", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindKeyword", { fg = "#bb9af7", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindEnum", { fg = "#bb9af7", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindEnumMember", { fg = "#bb9af7", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindConstant", { fg = "#ff9e64", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindValue", { fg = "#ff9e64", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindSnippet", { fg = "#9ece6a", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindText", { fg = "#565f89", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindFile", { fg = "#9ece6a", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindFolder", { fg = "#9ece6a", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindEvent", { fg = "#f7768e", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindOperator", { fg = "#f7768e", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindTypeParameter", { fg = "#1abc9c", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindReference", { fg = "#1abc9c", bg = "NONE" })
+
+				-- Abbreviation match highlighting
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#7aa2f7", bold = true })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#7dcfff", bold = true })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrDeprecated", { fg = "#565f89", strikethrough = true })
+				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#565f89", italic = true })
+			end
+			set_cmp_hl()
+			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_cmp_hl })
+
 			-- ── CMP setup ─────────────────────────────────────────────────
 			cmp.setup({
 				completion = { completeopt = "menu,menuone,noinsert" },
@@ -506,48 +438,65 @@ return {
 				},
 				window = {
 					completion = {
-						-- Borderless — color block defines the boundary
-						border = "none",
-						winhighlight = table.concat({
-							"Normal:CmpNormal",
-							"FloatBorder:CmpBorder",
-							"CursorLine:CmpSel",
-							"Search:None",
-						}, ","),
+						border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
 						scrollbar = true,
 						col_offset = -3,
 						side_padding = 1,
+						winhighlight = "Normal:CmpPmenu,FloatBorder:CmpPmenuBorder,CursorLine:CmpSel,Search:None",
 					},
 					documentation = {
-						border = "none",
-						winhighlight = table.concat({
-							"Normal:CmpDocNormal",
-							"FloatBorder:CmpDocBorder",
-						}, ","),
+						border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
 						max_width = 80,
 						max_height = 20,
 						scrollbar = true,
+						winhighlight = "Normal:CmpDoc,FloatBorder:CmpDocBorder",
 					},
 				},
 				formatting = {
 					fields = { "kind", "abbr", "menu" },
-					format = lspkind.cmp_format({
-						mode = "symbol_text",
-						maxwidth = 50,
-						ellipsis_char = "…",
-						show_labelDetails = true,
-						before = function(entry, vim_item)
-							local source_names = {
-								nvim_lsp = " lsp",
-								luasnip = "󰃐 snip",
-								buffer = "󰈙 buf",
-								path = " path",
-								nvim_lsp_signature_help = "󰊕 sig",
-							}
-							vim_item.menu = source_names[entry.source.name] or entry.source.name
-							return vim_item
-						end,
-					}),
+					format = function(entry, vim_item)
+						local kind_icons = {
+							Text = "󰉿",
+							Method = "󰆧",
+							Function = "󰊕",
+							Constructor = "",
+							Field = "󰜢",
+							Variable = "󰀫",
+							Class = "󰠱",
+							Interface = "",
+							Module = "",
+							Property = "󰜢",
+							Unit = "󰑭",
+							Value = "󰎠",
+							Enum = "",
+							Keyword = "󰌋",
+							Snippet = "",
+							Color = "󰏘",
+							File = "󰈙",
+							Reference = "󰈇",
+							Folder = "󰉋",
+							EnumMember = "",
+							Constant = "󰏿",
+							Struct = "󰙅",
+							Event = "",
+							Operator = "󰆕",
+							TypeParameter = "󰊄",
+						}
+						local source_names = {
+							nvim_lsp = " lsp",
+							luasnip = "󰃐 snip",
+							buffer = "󰈙 buf",
+							path = " path",
+							nvim_lsp_signature_help = "󰊕 sig",
+						}
+						vim_item.kind = string.format(" %s ", kind_icons[vim_item.kind] or "")
+						vim_item.menu = source_names[entry.source.name] or entry.source.name
+						local max = 45
+						if #vim_item.abbr > max then
+							vim_item.abbr = vim_item.abbr:sub(1, max) .. "…"
+						end
+						return vim_item
+					end,
 				},
 				mapping = cmp.mapping.preset.insert({
 					["<C-n>"] = cmp.mapping.select_next_item(),
@@ -559,11 +508,11 @@ return {
 					["<C-y>"] = cmp.mapping.confirm({ select = true }),
 				}),
 				sources = cmp.config.sources({
-					{ name = "nvim_lsp", priority = 1000 },
-					{ name = "luasnip", priority = 750 },
+					{ name = "nvim_lsp",                priority = 1000 },
+					{ name = "luasnip",                 priority = 750 },
 					{ name = "nvim_lsp_signature_help", priority = 500 },
-					{ name = "path", priority = 250 },
-					{ name = "buffer", priority = 250, keyword_length = 3 },
+					{ name = "path",                    priority = 250 },
+					{ name = "buffer",                  priority = 250, keyword_length = 3 },
 				}),
 				experimental = {
 					ghost_text = { hl_group = "Comment" },
@@ -596,27 +545,15 @@ return {
 			{ "williamboman/mason.nvim", cmd = { "Mason", "MasonInstall", "MasonUpdate" } },
 			"williamboman/mason-lspconfig.nvim",
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
-			{ "j-hui/fidget.nvim", enabled = false, opts = { notification = { window = { winblend = 0 } } } },
+			{
+				"j-hui/fidget.nvim",
+				enabled = false,
+				opts = { notification = { window = { winblend = 0 } } },
+			},
 			"hrsh7th/cmp-nvim-lsp",
 			"nvim-telescope/telescope.nvim",
 		},
 		config = function()
-			-- ── Storm palette ─────────────────────────────────────────────
-			local s = {
-				bg_dark = "#1f2335",
-				bg_mid = "#2a2f45",
-				fg = "#c0caf5",
-				fg_dim = "#a9b1d6",
-				blue = "#7aa2f7",
-				cyan = "#7dcfff",
-				magenta = "#bb9af7",
-				green = "#9ece6a",
-				teal = "#1abc9c",
-				red = "#f7768e",
-				yellow = "#e0af68",
-				orange = "#ff9e64",
-			}
-
 			-- ── Diagnostic config ─────────────────────────────────────────
 			vim.diagnostic.config({
 				virtual_text = {
@@ -639,8 +576,7 @@ return {
 				update_in_insert = false,
 				severity_sort = true,
 				float = {
-					-- Borderless float, bg_mid zone (matches prompt zone)
-					border = "none",
+					border = "rounded",
 					source = "if_many",
 					header = "",
 					prefix = function(d)
@@ -655,81 +591,35 @@ return {
 				},
 			})
 
-			-- ── Highlights ────────────────────────────────────────────────
-			local function set_hl()
-				-- Diagnostic virtual text
-				vim.api.nvim_set_hl(0, "DiagnosticVirtualTextError", { fg = s.red, italic = true })
-				vim.api.nvim_set_hl(0, "DiagnosticVirtualTextWarn", { fg = s.yellow, italic = true })
-				vim.api.nvim_set_hl(0, "DiagnosticVirtualTextInfo", { fg = s.cyan, italic = true })
-				vim.api.nvim_set_hl(0, "DiagnosticVirtualTextHint", { fg = s.teal, italic = true })
-				vim.api.nvim_set_hl(0, "DiagnosticSignError", { fg = s.red })
-				vim.api.nvim_set_hl(0, "DiagnosticSignWarn", { fg = s.yellow })
-				vim.api.nvim_set_hl(0, "DiagnosticSignInfo", { fg = s.cyan })
-				vim.api.nvim_set_hl(0, "DiagnosticSignHint", { fg = s.teal })
-
-				-- Float windows — deep bg, no border (borderless style)
-				vim.api.nvim_set_hl(0, "NormalFloat", { fg = s.fg_dim, bg = s.bg_dark })
-				vim.api.nvim_set_hl(0, "FloatBorder", { fg = s.bg_dark, bg = s.bg_dark })
-				-- Float title pill — cyan (matches telescope preview title)
-				vim.api.nvim_set_hl(0, "FloatTitle", { fg = s.bg_dark, bg = s.cyan, bold = true })
-
-				-- LSP document highlight
-				vim.api.nvim_set_hl(0, "LspReferenceText", { bg = s.bg_mid })
-				vim.api.nvim_set_hl(0, "LspReferenceRead", { bg = s.bg_mid })
-				vim.api.nvim_set_hl(0, "LspReferenceWrite", { bg = s.bg_mid, bold = true })
-
-				-- Mason UI — matches the overall dark float style
-				vim.api.nvim_set_hl(0, "MasonNormal", { fg = s.fg_dim, bg = s.bg_dark })
-				vim.api.nvim_set_hl(0, "MasonHighlight", { fg = s.blue, bold = true })
-				vim.api.nvim_set_hl(0, "MasonHighlightBlock", { fg = s.bg_dark, bg = s.blue, bold = true })
-				vim.api.nvim_set_hl(0, "MasonHighlightBlockBold", { fg = s.bg_dark, bg = s.blue, bold = true })
-				vim.api.nvim_set_hl(0, "MasonMuted", { fg = s.fg_dim })
-				vim.api.nvim_set_hl(0, "MasonMutedBlock", { fg = s.fg_dim, bg = s.bg_mid })
-				vim.api.nvim_set_hl(0, "MasonHeader", { fg = s.bg_dark, bg = s.magenta, bold = true })
-				vim.api.nvim_set_hl(0, "MasonHeaderSecondary", { fg = s.bg_dark, bg = s.cyan, bold = true })
-			end
-
-			set_hl()
-			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_hl })
-
 			-- ── Hover handler ─────────────────────────────────────────────
-			vim.lsp.handlers["textDocument/hover"] = function(_, result, ctx, config)
-				config = config or {}
-				config.focus_id = ctx.method
-				config.border = "none"
-				config.max_width = 100
-				config.max_height = 30
-				config.focusable = true
-				config.close_events = { "BufLeave", "CursorMoved", "InsertEnter" }
-				config.title = { { "  󰋼 Documentation ", "FloatTitle" } }
-				config.title_pos = "center"
-				if not (result and result.contents) then
-					return
-				end
-				local lines = vim.lsp.util.convert_input_to_markdown_lines(result.contents)
-				lines = vim.lsp.util.trim_empty_lines(lines)
-				if vim.tbl_isempty(lines) then
-					return
-				end
-				return vim.lsp.util.open_floating_preview(lines, "markdown", config)
+			require("lspconfig.ui.windows").default_options.border = "rounded"
+			vim.lsp.handlers["textDocument/hover"] = function(err, result, ctx, config)
+				return vim.lsp.handlers.hover(
+					err,
+					result,
+					ctx,
+					vim.tbl_deep_extend("force", config or {}, {
+						border = "rounded",
+						max_width = 100,
+						max_height = 30,
+						title = "  󰋼 Documentation ",
+					})
+				)
 			end
-
 			-- ── Signature handler ─────────────────────────────────────────
-			vim.lsp.handlers["textDocument/signatureHelp"] = function(_, result, ctx, config)
-				config = config or {}
-				config.focus_id = ctx.method
-				config.border = "none"
-				config.focusable = false
-				config.relative = "cursor"
-				config.silent = true
-				config.title = { { "  󰊕 Signature ", "FloatTitle" } }
-				config.title_pos = "center"
-				if not (result and result.signatures and result.signatures[1]) then
-					return
-				end
-				return vim.lsp.handlers.signature_help(_, result, ctx, config)
+			vim.lsp.handlers["textDocument/signatureHelp"] = function(err, result, ctx, config)
+				return vim.lsp.handlers.signature_help(
+					err,
+					result,
+					ctx,
+					vim.tbl_deep_extend("force", config or {}, {
+						border = "rounded",
+						focusable = false,
+						relative = "cursor",
+						title = "  󰊕 Signature ",
+					})
+				)
 			end
-
 			-- ── LspAttach ─────────────────────────────────────────────────
 			vim.api.nvim_create_autocmd("LspAttach", {
 				group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
@@ -756,13 +646,6 @@ return {
 					map("]d", vim.diagnostic.goto_next, "Next [D]iagnostic")
 					map("[d", vim.diagnostic.goto_prev, "Previous [D]iagnostic")
 
-					vim.keymap.set(
-						{ "i", "n" },
-						"<C-k>",
-						vim.lsp.buf.signature_help,
-						{ buffer = event.buf, desc = "Signature Help" }
-					)
-
 					local client = vim.lsp.get_clients({ id = event.data.client_id })[1]
 					if client and client.server_capabilities.documentHighlightProvider then
 						local augrp = vim.api.nvim_create_augroup("lsp-highlight", { clear = false })
@@ -787,6 +670,28 @@ return {
 
 			-- ── Servers ───────────────────────────────────────────────────
 			local servers = {
+				kotlin_language_server = {
+					filetypes = { "kotlin" },
+					root_dir = require("lspconfig.util").root_pattern(
+						"settings.gradle.kts",
+						"build.gradle.kts",
+						".git"
+					),
+				},
+				ocamllsp = {
+					settings = {
+						codelens = { enable = true },
+						inlayHints = { enable = true },
+						extendedHover = { enable = true },
+						duneDiagnostics = { enable = true },
+						syntaxDocumentation = { enable = true },
+					},
+					on_attach = function(client, bufnr)
+						if client.server_capabilities.inlayHintProvider then
+							vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+						end
+					end,
+				},
 				gopls = {
 					settings = {
 						gopls = {
@@ -881,11 +786,27 @@ return {
 				},
 			}
 
+			vim.lsp.config("kotlin_language_server", {
+				cmd = { "/home/itz_4ura/.local/share/kotlin-language-server/server/bin/kotlin-language-server" },
+				filetypes = { "kotlin" },
+				root_dir = function(fname)
+					local util = require("lspconfig.util")
+					return util.root_pattern("settings.gradle.kts", "build.gradle.kts", ".git")(fname)
+				end,
+				capabilities = capabilities,
+			})
+			vim.lsp.enable("kotlin_language_server")
+			-- setup ocamllsp directly — not through mason
+			local ocaml_config = servers["ocamllsp"] or {}
+			ocaml_config.capabilities = vim.tbl_deep_extend("force", {}, capabilities, ocaml_config.capabilities or {})
+			vim.lsp.config = vim.lsp.config or {}
+			vim.lsp.config("ocamllsp", ocaml_config)
+			vim.lsp.enable("ocamllsp")
+
 			-- ── Mason ─────────────────────────────────────────────────────
 			require("mason").setup({
 				ui = {
-					-- Borderless Mason window
-					border = "none",
+					border = "rounded",
 					width = 0.8,
 					height = 0.8,
 					icons = {
@@ -897,6 +818,9 @@ return {
 			})
 
 			local ensure_installed = vim.tbl_keys(servers)
+			ensure_installed = vim.tbl_filter(function(s)
+				return s ~= "ocamllsp"
+			end, ensure_installed)
 			vim.list_extend(
 				ensure_installed,
 				{ "stylua", "clang-format", "gofumpt", "goimports", "ruff", "black", "prettier" }

@@ -4,13 +4,13 @@ local M = {}
 -- True black background with muted, intentional colors
 local colors = {
 	-- Background colors
-	bg = "#000000", -- pure black
-	bg_dark = "#000000", -- pure black
-	bg_light = "#1a1a1a", -- subtle elevation
+	bg = "#000000",        -- pure black
+	bg_dark = "#000000",   -- pure black
+	bg_light = "#1a1a1a",  -- subtle elevation
 	bg_highlight = "#252525", -- selections/highlights
 
 	-- Foreground colors
-	fg = "#c0caf5", -- tokyo night inspired blue-white
+	fg = "#c0caf5",   -- tokyo night inspired blue-white
 	fg_dark = "#9aa5ce", -- dimmed text
 	fg_dim = "#565f89", -- comments/subtle
 
@@ -21,7 +21,7 @@ local colors = {
 	green = "#73daca", -- muted seafoam for success/additions
 	yellow = "#e0af68", -- desaturated gold for warnings
 	orange = "#ff9e64", -- soft orange for numbers/constants
-	red = "#f7768e", -- professional red for errors
+	red = "#f7768e",  -- professional red for errors
 	magenta = "#bb9af7", -- muted purple for special
 
 	-- Neutral colors

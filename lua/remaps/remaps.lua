@@ -14,7 +14,6 @@ vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" }
 
 -- split buff
 vim.keymap.set("n", "<leader>j", "<C-w><C-v><C-w><C-l>")
-vim.keymap.set("n", "<leader>'", ":Sex!<CR><C-w>")
 
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")

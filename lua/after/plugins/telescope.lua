@@ -19,74 +19,71 @@ return {
 			local actions = require("telescope.actions")
 			local actions_layout = require("telescope.actions.layout")
 
-			-- ── Tokyo Night Storm palette (hardcoded, matches lualine/tmux) ──
-			local s = {
-				bg = "#24283b",
-				bg_dark = "#1f2335",
-				bg_mid = "#2a2f45",
-				bg_float = "#1a1e2e",
-				fg = "#c0caf5",
-				fg_dim = "#a9b1d6",
-				fg_ghost = "#565f89",
-				blue = "#7aa2f7",
-				blue_bright = "#adc5ff",
-				blue_deep = "#3d59a1",
-				blue_muted = "#2d3f76",
-				cyan = "#7dcfff",
-				teal = "#1abc9c",
-				green = "#9ece6a",
-				magenta = "#bb9af7",
-				magenta_dim = "#4e3d7a",
-				purple = "#9d7cd8",
-				orange = "#ff9e64",
-				red = "#f7768e",
-				yellow = "#e0af68",
-			}
+			-- ── Highlight setup ───────────────────────────────────────────
+			-- Reads from the active colorscheme at runtime — no hardcoded hex.
+			local function hl(group, attr, fallback)
+				local ok, result = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
+				if ok and result and result[attr] then
+					return string.format("#%06x", result[attr])
+				end
+				return fallback or "NONE"
+			end
 
-			-- ── Highlights ────────────────────────────────────────────────────
 			local function set_hl()
-				local hl = {
-					-- Floating window chrome
-					TelescopeNormal = { fg = s.fg_dim, bg = s.bg_dark },
-					TelescopeBorder = { fg = s.bg_dark, bg = s.bg_dark },
+				local normal_bg = hl("Normal", "bg", "#1e1e2e")
+				local normal_fg = hl("Normal", "fg", "#cdd6f4")
+				local float_bg = hl("NormalFloat", "bg", normal_bg)
+				local pmenu_bg = hl("Pmenu", "bg", float_bg)
+				local comment_fg = hl("Comment", "fg", "#585b70")
+				local visual_bg = hl("Visual", "bg", pmenu_bg)
 
-					-- Prompt — brightest zone (matches lualine mode pill)
-					TelescopePromptNormal = { fg = s.fg, bg = s.bg_mid },
-					TelescopePromptBorder = { fg = s.bg_mid, bg = s.bg_mid },
-					TelescopePromptPrefix = { fg = s.blue, bg = s.bg_mid, bold = true },
-					TelescopePromptCounter = { fg = s.fg_ghost, bg = s.bg_mid },
-					-- Prompt title pill: blue_deep → blue (cascade)
-					TelescopePromptTitle = { fg = s.bg_dark, bg = s.blue, bold = true },
+				local blue = hl("Function", "fg", "#89b4fa")
+				local cyan = hl("DiagnosticHint", "fg", "#89dceb")
+				local orange = hl("DiagnosticWarn", "fg", "#fab387")
+				local magenta = hl("Statement", "fg", "#cba6f7")
+				local mag_bg = hl("Visual", "bg", pmenu_bg)
+				local blue_d = hl("MatchParen", "bg", visual_bg)
 
-					-- Results — mid zone
-					TelescopeResultsNormal = { fg = s.fg_dim, bg = s.bg_dark },
-					TelescopeResultsBorder = { fg = s.bg_dark, bg = s.bg_dark },
-					-- Results title pill: blue_muted
-					TelescopeResultsTitle = { fg = s.bg_dark, bg = s.blue_deep, bold = true },
+				local groups = {
+					-- Window chrome
+					TelescopeNormal = { fg = comment_fg, bg = float_bg },
+					TelescopeBorder = { fg = float_bg, bg = float_bg },
 
-					-- Preview — deepest zone (matches lualine filetype zone)
-					TelescopePreviewNormal = { fg = s.fg_dim, bg = s.bg_float },
-					TelescopePreviewBorder = { fg = s.bg_float, bg = s.bg_float },
-					-- Preview title pill: cyan (matches lualine filetype color)
-					TelescopePreviewTitle = { fg = s.bg_dark, bg = s.cyan, bold = true },
+					-- Prompt zone (brightest, matches lualine mode pill feel)
+					TelescopePromptNormal = { fg = normal_fg, bg = pmenu_bg },
+					TelescopePromptBorder = { fg = pmenu_bg, bg = pmenu_bg },
+					TelescopePromptPrefix = { fg = blue, bg = pmenu_bg, bold = true },
+					TelescopePromptCounter = { fg = comment_fg, bg = pmenu_bg },
+					TelescopePromptTitle = { fg = normal_bg, bg = blue, bold = true },
 
-					-- Selection — glows like lualine active segment
-					TelescopeSelection = { fg = s.fg, bg = s.bg_mid, bold = true },
-					TelescopeSelectionCaret = { fg = s.blue, bg = s.bg_mid, bold = true },
+					-- Results zone
+					TelescopeResultsNormal = { fg = comment_fg, bg = float_bg },
+					TelescopeResultsBorder = { fg = float_bg, bg = float_bg },
+					TelescopeResultsTitle = { fg = normal_bg, bg = blue_d, bold = true },
 
-					-- Matches — orange pop (matches lualine modified indicator)
-					TelescopeMatching = { fg = s.orange, bold = true },
+					-- Preview zone (deepest)
+					TelescopePreviewNormal = { fg = comment_fg, bg = normal_bg },
+					TelescopePreviewBorder = { fg = normal_bg, bg = normal_bg },
+					TelescopePreviewTitle = { fg = normal_bg, bg = cyan, bold = true },
 
-					-- Preview-specific syntax accents
-					TelescopePreviewLine = { bg = s.bg_mid },
-					TelescopePreviewMatch = { fg = s.orange, bold = true },
-					TelescopePreviewMessageFillchar = { fg = s.fg_ghost },
+					-- Selection
+					TelescopeSelection = { fg = normal_fg, bg = pmenu_bg, bold = true },
+					TelescopeSelectionCaret = { fg = blue, bg = pmenu_bg, bold = true },
 
-					-- Multi-select icon
-					TelescopeMultiIcon = { fg = s.magenta, bold = true },
-					TelescopeMultiSelection = { fg = s.magenta, bg = s.magenta_dim },
+					-- Fuzzy matches
+					TelescopeMatching = { fg = orange, bold = true },
+
+					-- Preview accents
+					TelescopePreviewLine = { bg = pmenu_bg },
+					TelescopePreviewMatch = { fg = orange, bold = true },
+					TelescopePreviewMessageFillchar = { fg = comment_fg },
+
+					-- Multi-select
+					TelescopeMultiIcon = { fg = magenta, bold = true },
+					TelescopeMultiSelection = { fg = magenta, bg = mag_bg },
 				}
-				for group, opts in pairs(hl) do
+
+				for group, opts in pairs(groups) do
 					vim.api.nvim_set_hl(0, group, opts)
 				end
 			end
@@ -94,20 +91,17 @@ return {
 			set_hl()
 			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_hl })
 
-			-- ── Setup ─────────────────────────────────────────────────────────
+			-- ── Setup ─────────────────────────────────────────────────────
 			telescope.setup({
 				defaults = {
-					-- Powerline-style prompt prefix (mirrors lualine mode icon feel)
 					prompt_prefix = "  ",
 					selection_caret = "  ",
 					entry_prefix = "   ",
 					multi_icon = " 󰄬 ",
 
-					-- Borderless panels — color blocks do the separation
 					border = true,
 					borderchars = { " ", " ", " ", " ", " ", " ", " ", " " },
 
-					-- Titles are empty — we use the highlight pill colors instead
 					results_title = "",
 					prompt_title = "",
 					preview_title = "",
@@ -281,13 +275,13 @@ return {
 			pcall(telescope.load_extension, "fzf")
 			pcall(telescope.load_extension, "ui-select")
 
-			-- ── Keymaps ───────────────────────────────────────────────────────
+			-- ── Keymaps ───────────────────────────────────────────────────
 			local builtin = require("telescope.builtin")
 
 			vim.keymap.set("n", "<leader>pf", function()
 				vim.fn.system("git rev-parse --is-inside-work-tree")
 				if vim.v.shell_error == 0 then
-					builtin.git_files()
+					builtin.git_files({ show_untracked = true })
 				else
 					builtin.find_files()
 				end

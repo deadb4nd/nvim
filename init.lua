@@ -41,6 +41,3 @@ vim.api.nvim_create_autocmd("BufRead", {
 		vim.treesitter.start()
 	end,
 })
-
--- that's it? will it work?
--- yes, it should work. the autocmd will run the callback function every time a buffer is read, which will start treesitter for that buffer.
