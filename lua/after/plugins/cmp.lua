@@ -21,13 +21,15 @@ return {
 		event = "BufWritePre",
 		opts = {
 			formatters_by_ft = {
-				kotlin = { "ktfmt" },
 				cpp = { "clang_format" },
 				c = { "clang_format" },
 				go = { "gofumpt", "goimports" },
 				python = { "black", "ruff" },
 				lua = { "stylua" },
 				ocaml = { "ocamlformat" },
+				htmldjango = { "djlint" },
+				css = { "prettier" },
+				javascript = { "prettier" },
 			},
 			format_on_save = {
 				timeout_ms = 500,
@@ -385,45 +387,12 @@ return {
 				},
 			})
 
-			-- ── CMP highlights (tokyonight-flavored) ──────────────────────
 			local function set_cmp_hl()
-				-- Menu background
-				vim.api.nvim_set_hl(0, "CmpPmenu", { bg = "#16161e" })
-				vim.api.nvim_set_hl(0, "CmpPmenuBorder", { fg = "#3b4261", bg = "#16161e" })
-				vim.api.nvim_set_hl(0, "CmpSel", { bg = "#292e42", bold = true })
-				vim.api.nvim_set_hl(0, "CmpDoc", { bg = "#16161e" })
-				vim.api.nvim_set_hl(0, "CmpDocBorder", { fg = "#3b4261", bg = "#16161e" })
-
-				-- Kind icon colors — each kind gets its own color
-				vim.api.nvim_set_hl(0, "CmpItemKindFunction", { fg = "#7aa2f7", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindMethod", { fg = "#7aa2f7", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindConstructor", { fg = "#7aa2f7", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindVariable", { fg = "#7dcfff", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindField", { fg = "#7dcfff", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindProperty", { fg = "#7dcfff", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindClass", { fg = "#e0af68", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindStruct", { fg = "#e0af68", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindInterface", { fg = "#e0af68", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindModule", { fg = "#e0af68", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindKeyword", { fg = "#bb9af7", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindEnum", { fg = "#bb9af7", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindEnumMember", { fg = "#bb9af7", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindConstant", { fg = "#ff9e64", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindValue", { fg = "#ff9e64", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindSnippet", { fg = "#9ece6a", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindText", { fg = "#565f89", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindFile", { fg = "#9ece6a", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindFolder", { fg = "#9ece6a", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindEvent", { fg = "#f7768e", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindOperator", { fg = "#f7768e", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindTypeParameter", { fg = "#1abc9c", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemKindReference", { fg = "#1abc9c", bg = "NONE" })
-
-				-- Abbreviation match highlighting
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#7aa2f7", bold = true })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#7dcfff", bold = true })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrDeprecated", { fg = "#565f89", strikethrough = true })
-				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#565f89", italic = true })
+				vim.api.nvim_set_hl(0, "CmpPmenu", { link = "NormalFloat" })
+				vim.api.nvim_set_hl(0, "CmpPmenuBorder", { link = "FloatBorder" })
+				vim.api.nvim_set_hl(0, "CmpSel", { link = "PmenuSel" })
+				vim.api.nvim_set_hl(0, "CmpDoc", { link = "NormalFloat" })
+				vim.api.nvim_set_hl(0, "CmpDocBorder", { link = "FloatBorder" })
 			end
 			set_cmp_hl()
 			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_cmp_hl })
@@ -508,11 +477,11 @@ return {
 					["<C-y>"] = cmp.mapping.confirm({ select = true }),
 				}),
 				sources = cmp.config.sources({
-					{ name = "nvim_lsp",                priority = 1000 },
-					{ name = "luasnip",                 priority = 750 },
+					{ name = "nvim_lsp", priority = 1000 },
+					{ name = "luasnip", priority = 750 },
 					{ name = "nvim_lsp_signature_help", priority = 500 },
-					{ name = "path",                    priority = 250 },
-					{ name = "buffer",                  priority = 250, keyword_length = 3 },
+					{ name = "path", priority = 250 },
+					{ name = "buffer", priority = 250, keyword_length = 3 },
 				}),
 				experimental = {
 					ghost_text = { hl_group = "Comment" },

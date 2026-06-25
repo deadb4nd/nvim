@@ -41,3 +41,29 @@ vim.api.nvim_create_autocmd("BufRead", {
 		vim.treesitter.start()
 	end,
 })
+-- vim.cmd.colorscheme("neurotoxin")
+vim.filetype.add({
+	extension = {
+		jinja = "htmldjango",
+		jinja2 = "htmldjango",
+		j2 = "htmldjango",
+		html = "htmldjango", -- only if you want ALL .html treated as jinja
+	},
+})
+
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+	pattern = "*.html",
+	callback = function()
+		local lines = vim.api.nvim_buf_get_lines(0, 0, 20, false)
+		for _, line in ipairs(lines) do
+			if line:match("{%%") or line:match("{{") then
+				vim.bo.filetype = "htmldjango"
+				return
+			end
+		end
+	end,
+})
+vim.lsp.config("jinja_lsp", {
+	filetypes = { "htmldjango", "jinja", "jinja2", "html" },
+})
+vim.lsp.enable("jinja_lsp")
