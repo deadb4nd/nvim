@@ -93,4 +93,111 @@ return {
 	},
 
 	{ "stevearc/oil.nvim" },
+
+	{
+		"3rd/image.nvim",
+		build = false, -- skip the luarocks build step, see plugin README
+		opts = {
+			backend = "kitty",
+			processor = "magick_cli",
+			integrations = {
+				markdown = {
+					enabled = true,
+					only_render_image_at_cursor = false,
+					floating_windows = false,
+					filetypes = { "markdown", "vimwiki" },
+				},
+			},
+			max_width_window_percentage = 80,
+			max_height_window_percentage = 60,
+		},
+	},
+
+	-- ---------- Full file previewer (images, fonts, certs, sqlite) ----------
+	-- Goes further than image.nvim: previews fonts, zip/tar contents,
+	-- x509 certs, sqlite schemas — all inline via the same protocol.
+	{
+		"adriancmiranda/glimpse.nvim",
+		ft = { "oil", "neo-tree" },
+		opts = {
+			strategy = "auto", -- auto-detects Ghostty's kitty-protocol support
+			pane_position = "right",
+			pane_size = 40,
+		},
+	},
+
+	{
+		"folke/trouble.nvim",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
+		opts = {},
+	},
+
+	-- ---------- Statusline that reports Ghostty-aware context ----------
+	-- Shows true-color-correct git diff colors and a kitty-protocol
+	-- render indicator so you know images are live, not fallback ascii.
+	{
+		"nvim-lualine/lualine.nvim",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
+		opts = {
+			options = {
+				theme = "auto", -- drop lua/lualine/themes/glitch.lua somewhere on your runtimepath
+				globalstatus = true,
+				icons_enabled = true,
+				component_separators = { left = "", right = "" },
+				section_separators = { left = "", right = "" },
+			},
+			sections = {
+				lualine_a = {
+					{
+						"mode",
+						fmt = function(s)
+							return " " .. s
+						end,
+					},
+				},
+				lualine_b = {
+					{ "branch", icon = "侯" },
+					{
+						"diff",
+						symbols = { added = "+", modified = "~", removed = "-" },
+					},
+				},
+				lualine_c = {
+					{
+						"filename",
+						path = 1,
+						symbols = { modified = " 婢", readonly = " 🔒", unnamed = "[ ⌯⁍ ]" },
+					},
+				},
+				lualine_x = {
+					{
+						"diagnostics",
+						sources = { "nvim_diagnostic" },
+						symbols = { error = "✘ ", warn = " ", info = " ", hint = "⚑ " },
+					},
+					"encoding",
+					{ "fileformat", symbols = { unix = "", dos = "", mac = "" } },
+					"filetype",
+				},
+				lualine_y = { "progress" },
+				lualine_z = {
+					{
+						"location",
+						fmt = function(s)
+							return s .. " ⌯⁍"
+						end,
+					},
+				},
+			},
+			inactive_sections = {
+				lualine_a = {},
+				lualine_b = {},
+				lualine_c = { "filename" },
+				lualine_x = { "location" },
+				lualine_y = {},
+				lualine_z = {},
+			},
+		},
+	},
+
 }

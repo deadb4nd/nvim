@@ -41,7 +41,9 @@ vim.api.nvim_create_autocmd("BufRead", {
 		vim.treesitter.start()
 	end,
 })
--- vim.cmd.colorscheme("neurotoxin")
+
+--vim.cmd.colorscheme("neurotoxin")
+
 vim.filetype.add({
 	extension = {
 		jinja = "htmldjango",

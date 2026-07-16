@@ -1,6 +1,5 @@
 local M = {}
 
--- ─── Palette (exact hex values from Zed JSON) ─────────────────────────────────
 local c = {
 	-- Backgrounds
 	bg = "#202231", -- editor.background / status_bar / tab_bar / panel
@@ -53,8 +52,8 @@ hi("Character", { fg = c.lavender })
 hi("Number", { fg = c.rose }) -- number   → rose
 hi("Boolean", { fg = c.rose }) -- boolean  → rose
 hi("Float", { fg = c.rose })
-hi("Identifier", { fg = c.fg, italic = true })
-hi("Function", { fg = c.rose, italic = true }) -- function → rose italic
+hi("Identifier", { fg = c.fg })
+hi("Function", { fg = c.rose }) -- function → rose italic
 
 hi("Statement", { fg = c.teal })
 hi("Conditional", { fg = c.teal })
@@ -157,19 +156,19 @@ hi("@boolean", { fg = c.rose }) -- boolean → rose
 hi("@float", { fg = c.rose })
 
 -- Functions
-hi("@function", { fg = c.rose, italic = true }) -- function → rose italic
-hi("@function.builtin", { fg = c.rose, italic = true })
-hi("@function.macro", { fg = c.rose, italic = true })
-hi("@function.method", { fg = c.rose, italic = true }) -- function.method → rose italic
-hi("@function.method.call", { fg = c.rose, italic = true })
-hi("@function.call", { fg = c.rose, italic = true })
+hi("@function", { fg = c.rose }) -- function → rose italic
+hi("@function.builtin", { fg = c.rose })
+hi("@function.macro", { fg = c.rose })
+hi("@function.method", { fg = c.rose }) -- function.method → rose italic
+hi("@function.method.call", { fg = c.rose })
+hi("@function.call", { fg = c.rose })
 hi("@constructor", { fg = c.blue }) -- constructor → blue
 
 -- Variables
-hi("@variable", { fg = c.fg, italic = true }) -- variable → fg italic
-hi("@variable.builtin", { fg = c.fg, italic = true }) -- variable.special → fg italic
-hi("@variable.parameter", { fg = c.param_cyan, italic = true }) -- variable.parameter → param_cyan italic
-hi("@variable.member", { fg = c.fg, italic = true }) -- property → fg italic
+hi("@variable", { fg = c.fg }) -- variable → fg italic
+hi("@variable.builtin", { fg = c.fg }) -- variable.special → fg italic
+hi("@variable.parameter", { fg = c.param_cyan }) -- variable.parameter → param_cyan italic
+hi("@variable.member", { fg = c.fg }) -- property → fg italic
 
 -- Keywords
 hi("@keyword", { fg = c.teal }) -- keyword → teal
@@ -213,15 +212,15 @@ hi("@include", { fg = c.teal })
 hi("@define", { fg = c.teal })
 
 -- Properties / Fields
-hi("@property", { fg = c.fg, italic = true }) -- property → fg italic
-hi("@field", { fg = c.fg, italic = true }) -- legacy alias
+hi("@property", { fg = c.fg }) -- property → fg italic
+hi("@field", { fg = c.fg }) -- legacy alias
 
 -- Parameters (legacy alias)
-hi("@parameter", { fg = c.param_cyan, italic = true })
+hi("@parameter", { fg = c.param_cyan })
 
 -- Attributes
-hi("@attribute", { fg = c.fg, italic = true }) -- attribute → fg italic
-hi("@attribute.builtin", { fg = c.fg, italic = true })
+hi("@attribute", { fg = c.fg }) -- attribute → fg italic
+hi("@attribute.builtin", { fg = c.fg })
 
 -- Punctuation
 hi("@punctuation", { fg = c.slate }) -- punctuation → slate
@@ -233,20 +232,19 @@ hi("@punctuation.list_marker", { fg = c.teal }) -- punctuation.list_marker → t
 -- Tags (HTML/JSX/XML)
 hi("@tag", { fg = c.blue }) -- tag → blue
 hi("@tag.builtin", { fg = c.blue })
-hi("@tag.attribute", { fg = c.fg, italic = true })
+hi("@tag.attribute", { fg = c.fg })
 hi("@tag.delimiter", { fg = c.slate })
 
--- Text / Markup (Markdown, RST, etc.)
 hi("@text", { fg = c.fg })
 hi("@text.strong", { bold = true })
-hi("@text.emphasis", { italic = true })
+hi("@text.emphasis", {})
 hi("@text.underline", { underline = true })
 hi("@text.strike", { strikethrough = true })
 hi("@text.title", { fg = c.salmon }) -- title → salmon
 hi("@text.uri", { fg = c.lavender, underline = true }) -- link_uri → lavender
 hi("@text.literal", { fg = c.lavender }) -- text.literal → lavender
-hi("@text.reference", { fg = c.rose, italic = true }) -- link_text → rose italic
-hi("@text.todo", { fg = c.bg, bg = c.gold, bold = true })
+hi("@text.reference", { fg = c.rose }) -- link_text → rose italic
+hi("@text.todo", { fg = c.bg, bg = c.gold })
 hi("@text.note", { fg = c.teal })
 hi("@text.warning", { fg = c.gold })
 hi("@text.danger", { fg = c.salmon })
@@ -296,23 +294,23 @@ hi("@lsp.type.decorator", { fg = c.fg, italic = true })
 hi("@lsp.type.enum", { fg = c.blue })
 hi("@lsp.type.enumMember", { fg = c.blue })
 hi("@lsp.type.event", { fg = c.rose })
-hi("@lsp.type.function", { fg = c.rose, italic = true })
+hi("@lsp.type.function", { fg = c.rose })
 hi("@lsp.type.interface", { fg = c.blue })
 hi("@lsp.type.keyword", { fg = c.teal })
-hi("@lsp.type.macro", { fg = c.rose, italic = true })
-hi("@lsp.type.method", { fg = c.rose, italic = true })
+hi("@lsp.type.macro", { fg = c.rose })
+hi("@lsp.type.method", { fg = c.rose })
 hi("@lsp.type.modifier", { fg = c.teal })
 hi("@lsp.type.namespace", { fg = c.blue })
 hi("@lsp.type.number", { fg = c.rose })
 hi("@lsp.type.operator", { fg = c.teal })
-hi("@lsp.type.parameter", { fg = c.param_cyan, italic = true })
-hi("@lsp.type.property", { fg = c.fg, italic = true })
+hi("@lsp.type.parameter", { fg = c.param_cyan })
+hi("@lsp.type.property", { fg = c.fg })
 hi("@lsp.type.regexp", { fg = c.lavender })
 hi("@lsp.type.string", { fg = c.lavender })
 hi("@lsp.type.struct", { fg = c.blue })
 hi("@lsp.type.type", { fg = c.blue })
 hi("@lsp.type.typeParameter", { fg = c.blue })
-hi("@lsp.type.variable", { fg = c.fg, italic = true })
+hi("@lsp.type.variable", { fg = c.fg })
 
 hi("@lsp.mod.deprecated", { strikethrough = true })
 hi("@lsp.mod.readonly", { fg = c.teal })
@@ -410,13 +408,11 @@ hi("NvimTreeGitDeleted", { fg = c.salmon })
 hi("NvimTreeGitIgnored", { fg = c.fg_dim })
 hi("NvimTreeIndentMarker", { fg = c.slate })
 
--- ─── Indent-blankline ─────────────────────────────────────────────────────────
 hi("IblIndent", { fg = "#282a38" }) -- editor.indent_guide
 hi("IblScope", { fg = "#2e303f" }) -- editor.indent_guide_active
 hi("IndentBlanklineChar", { fg = "#282a38" })
 hi("IndentBlanklineContextChar", { fg = "#2e303f" })
 
--- ─── Which-key ────────────────────────────────────────────────────────────────
 hi("WhichKey", { fg = c.rose })
 hi("WhichKeyGroup", { fg = c.blue })
 hi("WhichKeyDesc", { fg = c.fg })
@@ -424,7 +420,6 @@ hi("WhichKeySeparator", { fg = c.slate })
 hi("WhichKeyFloat", { bg = c.bg_surface })
 hi("WhichKeyBorder", { fg = "#3d3f50", bg = c.bg_surface })
 
--- ─── Terminal Colors ──────────────────────────────────────────────────────────
 vim.g.terminal_color_0 = c.bg_active -- ansi.black
 vim.g.terminal_color_1 = c.salmon -- ansi.red
 vim.g.terminal_color_2 = c.sage -- ansi.green
