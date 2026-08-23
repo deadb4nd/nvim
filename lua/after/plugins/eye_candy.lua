@@ -132,72 +132,7 @@ return {
 		opts = {},
 	},
 
-	-- ---------- Statusline that reports Ghostty-aware context ----------
-	-- Shows true-color-correct git diff colors and a kitty-protocol
-	-- render indicator so you know images are live, not fallback ascii.
 	{
 		"nvim-lualine/lualine.nvim",
-		dependencies = { "nvim-tree/nvim-web-devicons" },
-		opts = {
-			options = {
-				theme = "auto", -- drop lua/lualine/themes/glitch.lua somewhere on your runtimepath
-				globalstatus = true,
-				icons_enabled = true,
-				component_separators = { left = "", right = "" },
-				section_separators = { left = "", right = "" },
-			},
-			sections = {
-				lualine_a = {
-					{
-						"mode",
-						fmt = function(s)
-							return " " .. s
-						end,
-					},
-				},
-				lualine_b = {
-					{ "branch", icon = "侯" },
-					{
-						"diff",
-						symbols = { added = "+", modified = "~", removed = "-" },
-					},
-				},
-				lualine_c = {
-					{
-						"filename",
-						path = 1,
-						symbols = { modified = " 婢", readonly = " 🔒", unnamed = "[ ⌯⁍ ]" },
-					},
-				},
-				lualine_x = {
-					{
-						"diagnostics",
-						sources = { "nvim_diagnostic" },
-						symbols = { error = "✘ ", warn = " ", info = " ", hint = "⚑ " },
-					},
-					"encoding",
-					{ "fileformat", symbols = { unix = "", dos = "", mac = "" } },
-					"filetype",
-				},
-				lualine_y = { "progress" },
-				lualine_z = {
-					{
-						"location",
-						fmt = function(s)
-							return s .. " ⌯⁍"
-						end,
-					},
-				},
-			},
-			inactive_sections = {
-				lualine_a = {},
-				lualine_b = {},
-				lualine_c = { "filename" },
-				lualine_x = { "location" },
-				lualine_y = {},
-				lualine_z = {},
-			},
-		},
-	},
-
+	}
 }

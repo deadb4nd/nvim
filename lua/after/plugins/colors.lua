@@ -7,75 +7,88 @@ function ColorMyPencils(color)
 end
 
 return {
+
+	{
+		"folke/tokyonight.nvim",
+		lazy = false,
+		priority = 1000,
+		opts = {},
+		config = function()
+			vim.cmd.colorscheme("tokyonight-storm")
+		end
+	},
+
+
+	-- {
+	-- 	'kaiuri/nvim-juliana',
+	-- 	lazy = false,
+	-- 	opts = { --[=[ configuration --]=] },
+	-- 	config = function()
+	-- 		vim.cmd.colorscheme("juliana")
+	-- 	end
+	-- },
+
+
+
 	-- {
 	-- 	"navarasu/onedark.nvim",
 	-- 	priority = 1000, -- make sure to load this before all the other start plugins
 	-- 	config = function()
-	-- 		require("onedark").setup({
-	-- 			style = "cool",
-	-- 		})
-	-- 		require("onedark").load()
-	-- 	end,
+	-- 		require('onedark').setup {
+	-- 			style = 'darker'
+	-- 		}
+	-- 		-- require('onedark').load()
+	-- 		vim.cmd.colorscheme("oxdex")
+	-- 	end
 	-- },
+
 	{
-		"xiantang/darcula-dark.nvim",
-		enabled = false,
+		"rebelot/kanagawa.nvim",
 		config = function()
-			require("darcula").setup({
-				theme = "darcula-solid",
-				opt = {
-					integrations = {
-						telescope = false,
-						snacks = true,
-						lualine = true,
-						lsp_semantics_token = true,
-						nvim_cmp = true,
-						dap_nvim = true,
-					},
+			-- Default options:
+			require('kanagawa').setup({
+				compile = false, -- enable compiling the colorscheme
+				undercurl = true, -- enable undercurls
+				commentStyle = { italic = true },
+				functionStyle = {},
+				keywordStyle = { italic = true },
+				statementStyle = { bold = true },
+				typeStyle = {},
+				transparent = false, -- do not set background color
+				dimInactive = false, -- dim inactive window `:h hl-NormalNC`
+				terminalColors = true, -- define vim.g.terminal_color_{0,17}
+				colors = { -- add/modify theme and palette colors
+					palette = {},
+					theme = { wave = {}, lotus = {}, dragon = {}, all = {} },
+				},
+				-- In your kanagawa config
+				overrides = function(colors)
+					return {
+						-- Mute the remaining cyan/teal to grey-blue
+						["@operator"] = { fg = colors.palette.dragonBlue },
+						["@function.builtin"] = { fg = colors.palette.dragonBlue },
+						Special = { fg = colors.palette.dragonBlue },
+
+						-- Remove italic from comments — italics create micro-saccadic jitter
+						Comment = { fg = colors.palette.dragonAsh, italic = false },
+
+						-- Flatten search to something that does not flashbang
+						Search = { fg = colors.palette.dragonBlack0, bg = colors.palette.dragonBlue },
+						IncSearch = { fg = colors.palette.dragonBlack0, bg = colors.palette.dragonYellow },
+
+						-- Kill bold in visual mode
+						Visual = { bg = colors.palette.dragonBg3 },
+					}
+				end,
+				theme = "dragon", -- Load "wave" theme
+				background = { -- map the value of 'background' option to a theme
+					dark = "wave", -- try "dragon" !
+					light = "lotus"
 				},
 			})
 
-			-- vim.cmd.colorscheme("darcula-solid") -- good alternative tho
-
-			-- Strip italics from everything except comments
-			local function strip_italics()
-				for name, _ in pairs(vim.api.nvim_get_hl(0, {})) do
-					-- keep comments italic
-					if not name:match("^Comment") and not name:match("comment") then
-						local hl = vim.api.nvim_get_hl(0, { name = name })
-						if hl.italic then
-							hl.italic = false
-							vim.api.nvim_set_hl(0, name, hl)
-						end
-					end
-				end
-			end
-
-			strip_italics()
-
-			-- Re-apply after any future colorscheme reload
-			vim.api.nvim_create_autocmd("ColorScheme", {
-				pattern = "darcula*",
-				callback = strip_italics,
-			})
-		end,
-	},
-	{
-		"ellisonleao/gruvbox.nvim",
-		-- enabled = false,
-		config = function()
-			require("gruvbox").setup({
-				transparent = false, -- Boolean: Sets the background to transparent
-				italics = {
-					comments = true, -- Boolean: Italicizes comments
-					keywords = false, -- Boolean: Italicizes keywords
-					functions = false, -- Boolean: Italicizes functions
-					strings = false, -- Boolean: Italicizes strings
-					variables = false, -- Boolean: Italicizes variables
-				},
-				overrides = {}, -- A dictionary of group names, can be a function returning a dictionary or a table.
-			})
-			vim.cmd.colorscheme("gruvbox")
-		end,
-	},
+			-- setup must be called before loading
+			vim.cmd("colorscheme kanagawa-dragon")
+		end
+	}
 }

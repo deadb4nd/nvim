@@ -31,6 +31,13 @@ return {
 				css = { "prettier" },
 				javascript = { "prettier" },
 			},
+			formatters = {
+				clang_format = {
+					prepend_args = {
+						"--style={BasedOnStyle: llvm, IndentWidth: 4, TabWidth: 4, UseTab: Never}",
+					},
+				},
+			},
 			format_on_save = {
 				timeout_ms = 500,
 				lsp_fallback = true,
@@ -477,11 +484,11 @@ return {
 					["<C-y>"] = cmp.mapping.confirm({ select = true }),
 				}),
 				sources = cmp.config.sources({
-					{ name = "nvim_lsp", priority = 1000 },
-					{ name = "luasnip", priority = 750 },
+					{ name = "nvim_lsp",                priority = 1000 },
+					{ name = "luasnip",                 priority = 750 },
 					{ name = "nvim_lsp_signature_help", priority = 500 },
-					{ name = "path", priority = 250 },
-					{ name = "buffer", priority = 250, keyword_length = 3 },
+					{ name = "path",                    priority = 250 },
+					{ name = "buffer",                  priority = 250, keyword_length = 3 },
 				}),
 				experimental = {
 					ghost_text = { hl_group = "Comment" },
@@ -734,10 +741,28 @@ return {
 						"--clang-tidy",
 						"--header-insertion=iwyu",
 						"--completion-style=detailed",
-						"--function-arg-placeholders",
+						"--function-arg-placeholders=true",
 						"--fallback-style=llvm",
+						"--query-driver=/home/itz_4ura/.platformio/packages/toolchain-*/bin/*,/usr/lib/llvm-*/bin/*",
+						"--all-scopes-completion", -- complete symbols not yet imported/visible
+						"--pch-storage=memory", -- faster, avoids disk churn (uses more RAM)
+						"--header-insertion-decorators", -- shows • next to auto-inserted headers
+						"-j=4",          -- parallel indexing workers, tune to your cores
 					},
-					init_options = { usePlaceholders = true, completeUnimported = true, clangdFileStatus = true },
+					init_options = {
+						usePlaceholders = true,
+						completeUnimported = true,
+						clangdFileStatus = true,
+						semanticHighlighting = true,
+					},
+					capabilities = {
+						textDocument = {
+							completion = {
+								editsNearCursor = true,
+							},
+						},
+						offsetEncoding = { "utf-16" },
+					},
 				},
 				lua_ls = {
 					settings = {
@@ -796,15 +821,13 @@ return {
 			)
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
-			require("mason-lspconfig").setup({
-				handlers = {
-					function(server_name)
-						local server = servers[server_name] or {}
-						server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-						require("lspconfig")[server_name].setup(server)
-					end,
-				},
-			})
+			require("mason-lspconfig").setup({ automatic_enable = false })
+			for server_name, server_opts in pairs(servers) do
+				local opts = vim.tbl_deep_extend("force", {}, server_opts)
+				opts.capabilities = vim.tbl_deep_extend("force", {}, capabilities, opts.capabilities or {})
+				vim.lsp.config(server_name, opts)
+				vim.lsp.enable(server_name)
+			end
 		end,
 	},
 }
