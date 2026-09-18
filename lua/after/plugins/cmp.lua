@@ -1,50 +1,4 @@
-vim.lsp.handlers["textDocument/signatureHelp"] = function(err, result, ctx, config)
-	return vim.lsp.handlers.signature_help(
-		err,
-		result,
-		ctx,
-		vim.tbl_deep_extend("force", config or {}, {
-			border = "rounded",
-			focusable = false,
-			relative = "cursor",
-			title = "  󰊕 Signature ",
-		})
-	)
-end
-
 return {
-	-- ══════════════════════════════════════════════════════════════════════
-	--  CONFORM
-	-- ══════════════════════════════════════════════════════════════════════
-	{
-		"stevearc/conform.nvim",
-		event = "BufWritePre",
-		opts = {
-			formatters_by_ft = {
-				cpp = { "clang_format" },
-				c = { "clang_format" },
-				go = { "gofumpt", "goimports" },
-				python = { "black", "ruff" },
-				lua = { "stylua" },
-				ocaml = { "ocamlformat" },
-				htmldjango = { "djlint" },
-				css = { "prettier" },
-				javascript = { "prettier" },
-			},
-			formatters = {
-				clang_format = {
-					prepend_args = {
-						"--style={BasedOnStyle: llvm, IndentWidth: 4, TabWidth: 4, UseTab: Never}",
-					},
-				},
-			},
-			format_on_save = {
-				timeout_ms = 500,
-				lsp_fallback = true,
-			},
-		},
-	},
-
 	-- ══════════════════════════════════════════════════════════════════════
 	--  DRESSING — input / select popups
 	-- ══════════════════════════════════════════════════════════════════════
@@ -106,6 +60,7 @@ return {
 			"hrsh7th/cmp-nvim-lsp",
 			"hrsh7th/cmp-buffer",
 			"hrsh7th/cmp-path",
+			"hrsh7th/cmp-cmdline",
 			"hrsh7th/cmp-nvim-lsp-signature-help",
 			"windwp/nvim-autopairs",
 			"rafamadriz/friendly-snippets",
@@ -398,8 +353,47 @@ return {
 				vim.api.nvim_set_hl(0, "CmpPmenu", { link = "NormalFloat" })
 				vim.api.nvim_set_hl(0, "CmpPmenuBorder", { link = "FloatBorder" })
 				vim.api.nvim_set_hl(0, "CmpSel", { link = "PmenuSel" })
+				vim.api.nvim_set_hl(0, "CmpSelBorder", { link = "FloatBorder" })
+				vim.api.nvim_set_hl(0, "CmpBorder", { link = "FloatBorder" })
 				vim.api.nvim_set_hl(0, "CmpDoc", { link = "NormalFloat" })
 				vim.api.nvim_set_hl(0, "CmpDocBorder", { link = "FloatBorder" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#c2b9ac" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#8899ab", bold = true })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#8899ab", bold = true })
+				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#5c554c" })
+
+				local kind_colors = {
+					-- vesper + apple semantic family: steel=fns, lilac=kw,
+					-- slate=types, amber=values, moss=strings
+					Text = "#9a9185",
+					Method = "#8899ab",
+					Function = "#8899ab",
+					Constructor = "#7fa8b8",
+					Field = "#9a9185",
+					Variable = "#c2b9ac",
+					Class = "#7fa8b8",
+					Interface = "#7fa8b8",
+					Module = "#7d7469",
+					Property = "#7fa8b8",
+					Unit = "#c0a878",
+					Value = "#c0a878",
+					Enum = "#7fa8b8",
+					Keyword = "#ab98c0",
+					Snippet = "#94a482",
+					Color = "#8899ab",
+					File = "#7d7469",
+					Reference = "#8899ab",
+					Folder = "#7d7469",
+					EnumMember = "#c0a878",
+					Constant = "#c0a878",
+					Struct = "#7fa8b8",
+					Event = "#8899ab",
+					Operator = "#7d7469",
+					TypeParameter = "#7fa8b8",
+				}
+				for kind, color in pairs(kind_colors) do
+					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind, { fg = color })
+				end
 			end
 			set_cmp_hl()
 			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_cmp_hl })
@@ -419,6 +413,7 @@ return {
 						col_offset = -3,
 						side_padding = 1,
 						winhighlight = "Normal:CmpPmenu,FloatBorder:CmpPmenuBorder,CursorLine:CmpSel,Search:None",
+						win_options = { winblend = 0 },
 					},
 					documentation = {
 						border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
@@ -426,53 +421,33 @@ return {
 						max_height = 20,
 						scrollbar = true,
 						winhighlight = "Normal:CmpDoc,FloatBorder:CmpDocBorder",
+						win_options = { winblend = 0 },
 					},
 				},
 				formatting = {
 					fields = { "kind", "abbr", "menu" },
-					format = function(entry, vim_item)
-						local kind_icons = {
-							Text = "󰉿",
-							Method = "󰆧",
-							Function = "󰊕",
-							Constructor = "",
-							Field = "󰜢",
-							Variable = "󰀫",
-							Class = "󰠱",
-							Interface = "",
-							Module = "",
-							Property = "󰜢",
-							Unit = "󰑭",
-							Value = "󰎠",
-							Enum = "",
-							Keyword = "󰌋",
-							Snippet = "",
-							Color = "󰏘",
-							File = "󰈙",
-							Reference = "󰈇",
-							Folder = "󰉋",
-							EnumMember = "",
-							Constant = "󰏿",
-							Struct = "󰙅",
-							Event = "",
-							Operator = "󰆕",
-							TypeParameter = "󰊄",
-						}
-						local source_names = {
+					format = lspkind.cmp_format({
+						mode = "symbol_text",
+						maxwidth = { abbr = 44, menu = 16 },
+						ellipsis_char = "…",
+						menu = {
 							nvim_lsp = " lsp",
+							nvim_lsp_signature_help = " sig",
 							luasnip = "󰃐 snip",
 							buffer = "󰈙 buf",
 							path = " path",
-							nvim_lsp_signature_help = "󰊕 sig",
-						}
-						vim_item.kind = string.format(" %s ", kind_icons[vim_item.kind] or "")
-						vim_item.menu = source_names[entry.source.name] or entry.source.name
-						local max = 45
-						if #vim_item.abbr > max then
-							vim_item.abbr = vim_item.abbr:sub(1, max) .. "…"
-						end
-						return vim_item
-					end,
+							cmdline = " cmd",
+						},
+						before = function(_, item)
+							local detail = item.detail
+							if detail and detail ~= "" then
+								detail = vim.fn.strcharpart(detail, 0, 22)
+								item.abbr = item.abbr .. "  " .. detail
+								item.detail = nil
+							end
+							return item
+						end,
+					}),
 				},
 				mapping = cmp.mapping.preset.insert({
 					["<C-n>"] = cmp.mapping.select_next_item(),
@@ -493,6 +468,16 @@ return {
 				experimental = {
 					ghost_text = { hl_group = "Comment" },
 				},
+			})
+
+			-- ── Cmdline completion (/, :, :search) ─────────────────────────
+			cmp.setup.cmdline("/", {
+				mapping = cmp.mapping.preset.cmdline(),
+				sources = cmp.config.sources({ { name = "buffer" } }),
+			})
+			cmp.setup.cmdline(":", {
+				mapping = cmp.mapping.preset.cmdline(),
+				sources = cmp.config.sources({ { name = "path" } }, { { name = "cmdline" } }),
 			})
 
 			local cmp_autopairs = require("nvim-autopairs.completion.cmp")
@@ -535,9 +520,13 @@ return {
 				virtual_text = {
 					prefix = "●",
 					spacing = 4,
-					severity = { min = vim.diagnostic.severity.WARN },
+					severity = { min = vim.diagnostic.severity.HINT },
 					format = function(d)
-						return d.message .. " "
+						local msg = d.message:gsub("%s+", " ")
+						if #msg > 120 then
+							msg = msg:sub(1, 119) .. "…"
+						end
+						return msg
 					end,
 				},
 				signs = {
@@ -622,17 +611,34 @@ return {
 					map("]d", vim.diagnostic.goto_next, "Next [D]iagnostic")
 					map("[d", vim.diagnostic.goto_prev, "Previous [D]iagnostic")
 
+					map("<leader>df", vim.diagnostic.open_float, "Diagnostic Float")
+					map("<leader>cl", vim.lsp.codelens.run, "[C]ode [L]ens run")
+
 					local client = vim.lsp.get_clients({ id = event.data.client_id })[1]
-					if client and client.server_capabilities.documentHighlightProvider then
-						local augrp = vim.api.nvim_create_augroup("lsp-highlight", { clear = false })
-						vim.api.nvim_create_autocmd(
-							{ "CursorHold", "CursorHoldI" },
-							{ buffer = event.buf, group = augrp, callback = vim.lsp.buf.document_highlight }
-						)
-						vim.api.nvim_create_autocmd(
-							{ "CursorMoved", "CursorMovedI" },
-							{ buffer = event.buf, group = augrp, callback = vim.lsp.buf.clear_references }
-						)
+					if client then
+						if client.server_capabilities.inlayHintProvider and client.name ~= "ruff" then
+							vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
+						end
+						if client.server_capabilities.codeLensProvider then
+							local augrp = vim.api.nvim_create_augroup("lsp-codelens", { clear = true })
+							vim.api.nvim_create_autocmd({ "BufEnter", "InsertLeave", "TextChanged" }, {
+								buffer = event.buf,
+								group = augrp,
+								callback = vim.lsp.codelens.refresh,
+								desc = "LSP: refresh code lens",
+							})
+						end
+						if client.server_capabilities.documentHighlightProvider then
+							local augrp = vim.api.nvim_create_augroup("lsp-highlight", { clear = false })
+							vim.api.nvim_create_autocmd(
+								{ "CursorHold", "CursorHoldI" },
+								{ buffer = event.buf, group = augrp, callback = vim.lsp.buf.document_highlight }
+							)
+							vim.api.nvim_create_autocmd(
+								{ "CursorMoved", "CursorMovedI" },
+								{ buffer = event.buf, group = augrp, callback = vim.lsp.buf.clear_references }
+							)
+						end
 					end
 				end,
 			})
@@ -646,6 +652,12 @@ return {
 
 			-- ── Servers ───────────────────────────────────────────────────
 			local servers = {
+				bashls = {
+					filetypes = { "bash", "sh", "zsh" },
+					settings = {
+						bashIde = { highlightParsingErrors = true, addSemicolons = true },
+					},
+				},
 				kotlin_language_server = {
 					filetypes = { "kotlin" },
 					root_dir = require("lspconfig.util").root_pattern(
@@ -655,6 +667,32 @@ return {
 					),
 				},
 				ocamllsp = {
+					filetypes = { "ocaml", "reason" },
+					-- nvim 0.12: as a function, `cmd` must return an RPC client,
+					-- NOT an argv list. Resolve the binary up-front instead.
+					cmd = (function()
+						if vim.fn.executable("ocamllsp") == 1 then
+							return { "ocamllsp" }
+						end
+						local opam_lsp = vim.fn.expand("~/.opam/default/bin/ocamllsp")
+						if vim.fn.executable(opam_lsp) == 1 then
+							return { opam_lsp }
+						end
+						return {}
+					end)(),
+					-- ocamllsp spawns `ocamlformat-rpc`/`ocamlformat` (for hover types)
+					-- from ITS env. Ensure the opam switch bin is on the server PATH
+					-- even when nvim was launched without the opam env sourced.
+					cmd_env = {
+						PATH = (function()
+							local opam_bin = vim.fn.expand("~/.opam/default/bin")
+							local cur = vim.env.PATH or ""
+							if vim.fn.glob(opam_bin .. "/ocamlformat-rpc") ~= "" and not cur:find(opam_bin, 1, true) then
+								return opam_bin .. ":" .. cur
+							end
+							return cur
+						end)(),
+					},
 					settings = {
 						codelens = { enable = true },
 						inlayHints = { enable = true },
@@ -710,7 +748,10 @@ return {
 					settings = {
 						["rust-analyzer"] = {
 							cargo = { allFeatures = true, loadOutDirsFromCheck = true, runBuildScripts = true },
-							checkOnSave = { allFeatures = true, command = "clippy", extraArgs = { "--no-deps" } },
+							check = {
+								allTargets = true,
+								overrideCommand = { "cargo", "clippy", "--all-targets", "--message-format=json" },
+							},
 							procMacro = {
 								enable = true,
 								ignored = {
@@ -730,9 +771,37 @@ return {
 								diagnosticMode = "workspace",
 								useLibraryCodeForTypes = true,
 								typeCheckingMode = "basic",
+								inlayHints = {
+									parameterNames = { enabled = "all" },
+									variableTypes = { enabled = true },
+									functionReturnTypes = { enabled = true },
+									genericTypes = { enabled = true },
+								},
 							},
 						},
 					},
+				},
+				ruff = {
+					filetypes = { "python" },
+					settings = {
+						ruff = {
+							lineLength = 100,
+							lint = {
+								select = {
+									"E", "F", "W", "I", "B", "UP", "C4",
+								},
+								ignore = { "E501" }, -- line length is a formatter concern
+							},
+							format = { quoteStyle = "double" },
+						},
+					},
+					-- ruff only does diagnostics + code actions; pyright is the typist.
+					on_attach = function(client, bufnr)
+						-- disable ruff's inlay hints (pyright does those better)
+						if client.server_capabilities.inlayHintProvider then
+							vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
+						end
+					end,
 				},
 				clangd = {
 					cmd = {
@@ -775,27 +844,13 @@ return {
 							completion = { callSnippet = "Replace" },
 							telemetry = { enable = false },
 							diagnostics = { globals = { "vim" } },
+							hint = { enable = true, arrayIndex = "Disable", await = true, paramName = "Literal", paramType = true },
 						},
 					},
 				},
 			}
 
-			vim.lsp.config("kotlin_language_server", {
-				cmd = { "/home/itz_4ura/.local/share/kotlin-language-server/server/bin/kotlin-language-server" },
-				filetypes = { "kotlin" },
-				root_dir = function(fname)
-					local util = require("lspconfig.util")
-					return util.root_pattern("settings.gradle.kts", "build.gradle.kts", ".git")(fname)
-				end,
-				capabilities = capabilities,
-			})
 			vim.lsp.enable("kotlin_language_server")
-			-- setup ocamllsp directly — not through mason
-			local ocaml_config = servers["ocamllsp"] or {}
-			ocaml_config.capabilities = vim.tbl_deep_extend("force", {}, capabilities, ocaml_config.capabilities or {})
-			vim.lsp.config = vim.lsp.config or {}
-			vim.lsp.config("ocamllsp", ocaml_config)
-			vim.lsp.enable("ocamllsp")
 
 			-- ── Mason ─────────────────────────────────────────────────────
 			require("mason").setup({
@@ -813,7 +868,17 @@ return {
 
 			local ensure_installed = vim.tbl_keys(servers)
 			ensure_installed = vim.tbl_filter(function(s)
-				return s ~= "ocamllsp"
+				-- ocamllsp ships via opam; bashls via npm (~/.local/bin)
+				return s ~= "ocamllsp" and s ~= "bashls"
+			end, ensure_installed)
+			-- mason package names use dashes, lspconfig server names don't
+			local mason_name = {
+				kotlin_language_server = "kotlin-language-server",
+				lua_ls = "lua-language-server",
+				rust_analyzer = "rust-analyzer",
+			}
+			ensure_installed = vim.tbl_map(function(s)
+				return mason_name[s] or s
 			end, ensure_installed)
 			vim.list_extend(
 				ensure_installed,
@@ -823,10 +888,25 @@ return {
 
 			require("mason-lspconfig").setup({ automatic_enable = false })
 			for server_name, server_opts in pairs(servers) do
-				local opts = vim.tbl_deep_extend("force", {}, server_opts)
-				opts.capabilities = vim.tbl_deep_extend("force", {}, capabilities, opts.capabilities or {})
-				vim.lsp.config(server_name, opts)
-				vim.lsp.enable(server_name)
+				-- Only register servers that actually exist on disk (ocamllsp lives in opam)
+				local starts = true
+				if type(server_opts.cmd) == "function" then
+					local resolved = server_opts.cmd()
+					starts = type(resolved) == "table" and #resolved > 0
+				elseif type(server_opts.cmd) == "table" then
+					starts = #server_opts.cmd > 0 and vim.fn.executable(server_opts.cmd[1]) == 1
+				end
+				if not starts then
+					vim.notify(
+						server_name .. ": binary not found, LSP disabled (install via opam/mason)",
+						vim.log.levels.WARN
+					)
+				else
+					local opts = vim.tbl_deep_extend("force", {}, server_opts)
+					opts.capabilities = vim.tbl_deep_extend("force", {}, capabilities, opts.capabilities or {})
+					vim.lsp.config(server_name, opts)
+					vim.lsp.enable(server_name)
+				end
 			end
 		end,
 	},

@@ -19,79 +19,37 @@ return {
 			local actions = require("telescope.actions")
 			local actions_layout = require("telescope.actions.layout")
 
-			-- ── Highlight setup ───────────────────────────────────────────
-			-- Reads from the active colorscheme at runtime — no hardcoded hex.
-			local function hl(group, attr, fallback)
-				local ok, result = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
-				if ok and result and result[attr] then
-					return string.format("#%06x", result[attr])
+			-- ── cwd guard ────────────────────────────────────────────────
+			-- gen_from_file crashes with "path: expected string, got nil" when
+			-- nvim's cwd no longer exists (deleted/moved dir), because
+			-- vim.uv.cwd() returns nil. Walk up to the nearest existing
+			-- ancestor (or $HOME) and inject it as an explicit cwd.
+			local function fallback_cwd()
+				local p = vim.uv.cwd() or vim.env.PWD
+				while p and p ~= "" and p ~= "/" do
+					if vim.uv.fs_stat(p) then
+						return p
+					end
+					p = p:match("^(.*)/[^/]*$")
 				end
-				return fallback or "NONE"
+				return vim.env.HOME or "/"
 			end
 
-			local function set_hl()
-				local normal_bg = hl("Normal", "bg", "#1e1e2e")
-				local normal_fg = hl("Normal", "fg", "#cdd6f4")
-				local float_bg = hl("NormalFloat", "bg", normal_bg)
-				local pmenu_bg = hl("Pmenu", "bg", float_bg)
-				local comment_fg = hl("Comment", "fg", "#585b70")
-				local visual_bg = hl("Visual", "bg", pmenu_bg)
-
-				local blue = hl("Function", "fg", "#89b4fa")
-				local cyan = hl("DiagnosticHint", "fg", "#89dceb")
-				local orange = hl("DiagnosticWarn", "fg", "#fab387")
-				local magenta = hl("Statement", "fg", "#cba6f7")
-				local mag_bg = hl("Visual", "bg", pmenu_bg)
-				local blue_d = hl("MatchParen", "bg", visual_bg)
-
-				local groups = {
-					-- Window chrome
-					TelescopeNormal = { fg = comment_fg, bg = float_bg },
-					TelescopeBorder = { fg = float_bg, bg = float_bg },
-
-					-- Prompt zone (brightest, matches lualine mode pill feel)
-					TelescopePromptNormal = { fg = normal_fg, bg = pmenu_bg },
-					TelescopePromptBorder = { fg = pmenu_bg, bg = pmenu_bg },
-					TelescopePromptPrefix = { fg = blue, bg = pmenu_bg, bold = true },
-					TelescopePromptCounter = { fg = comment_fg, bg = pmenu_bg },
-					TelescopePromptTitle = { fg = normal_bg, bg = blue, bold = true },
-
-					-- Results zone
-					TelescopeResultsNormal = { fg = comment_fg, bg = float_bg },
-					TelescopeResultsBorder = { fg = float_bg, bg = float_bg },
-					TelescopeResultsTitle = { fg = normal_bg, bg = blue_d, bold = true },
-
-					-- Preview zone (deepest)
-					TelescopePreviewNormal = { fg = comment_fg, bg = normal_bg },
-					TelescopePreviewBorder = { fg = normal_bg, bg = normal_bg },
-					TelescopePreviewTitle = { fg = normal_bg, bg = cyan, bold = true },
-
-					-- Selection
-					TelescopeSelection = { fg = normal_fg, bg = pmenu_bg, bold = true },
-					TelescopeSelectionCaret = { fg = blue, bg = pmenu_bg, bold = true },
-
-					-- Fuzzy matches
-					TelescopeMatching = { fg = orange, bold = true },
-
-					-- Preview accents
-					TelescopePreviewLine = { bg = pmenu_bg },
-					TelescopePreviewMatch = { fg = orange, bold = true },
-					TelescopePreviewMessageFillchar = { fg = comment_fg },
-
-					-- Multi-select
-					TelescopeMultiIcon = { fg = magenta, bold = true },
-					TelescopeMultiSelection = { fg = magenta, bg = mag_bg },
-				}
-
-				for group, opts in pairs(groups) do
-					vim.api.nvim_set_hl(0, group, opts)
+			local function guarded_cwd(opts)
+				local cwd = vim.uv.cwd()
+				if cwd and vim.uv.fs_stat(cwd) then
+					return opts
 				end
+				local fallback = fallback_cwd()
+				vim.notify(
+					"Current directory is missing; searching from " .. fallback,
+					vim.log.levels.WARN
+				)
+				return vim.tbl_deep_extend("force", opts or {}, { cwd = fallback })
 			end
-
-			set_hl()
-			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_hl })
 
 			-- ── Setup ─────────────────────────────────────────────────────
+			-- (Telescope* highlights are themed by vesper natively.)
 			telescope.setup({
 				defaults = {
 					prompt_prefix = "  ",
@@ -281,13 +239,15 @@ return {
 			vim.keymap.set("n", "<leader>pf", function()
 				vim.fn.system("git rev-parse --is-inside-work-tree")
 				if vim.v.shell_error == 0 then
-					builtin.git_files({ show_untracked = true })
+					builtin.git_files(guarded_cwd({ show_untracked = true }))
 				else
-					builtin.find_files()
+					builtin.find_files(guarded_cwd())
 				end
 			end, { desc = " Find Files / Git Files" })
 
-			vim.keymap.set("n", "<leader>pF", builtin.find_files, { desc = " Find All Files" })
+			vim.keymap.set("n", "<leader>pF", function()
+				builtin.find_files(guarded_cwd())
+			end, { desc = " Find All Files" })
 			vim.keymap.set("n", "<leader>/", function()
 				builtin.current_buffer_fuzzy_find({ previewer = false })
 			end, { desc = " Fuzzy Find (Buffer)" })

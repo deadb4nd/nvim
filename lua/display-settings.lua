@@ -4,6 +4,7 @@ vim.g.have_nerd_font = true
 vim.opt.guicursor = "n-v-c:block"
 vim.opt.nu = true
 vim.opt.relativenumber = true
+vim.opt.numberwidth = 3
 vim.opt.tabstop = 4
 vim.opt.softtabstop = 4
 vim.opt.shiftwidth = 4
@@ -17,12 +18,21 @@ vim.opt.undodir = vim.fn.stdpath("data") .. "/undodir"
 vim.fn.mkdir(vim.fn.stdpath("data") .. "/undodir", "p") -- ensure dir exists
 vim.opt.hlsearch = false
 vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8
 vim.opt.signcolumn = "yes:2"
 vim.opt.updatetime = 10
 vim.opt.colorcolumn = "80"
 vim.opt.shortmess:append("sI")
 vim.opt.pumblend       = 0
 vim.opt.winblend       = 0
+vim.opt.pumheight      = 12 -- cap the completion menu so it never towers over the screen
+vim.opt.pumwidth       = 40 -- wide enough for LSP signatures, before it starts re-wrapping
+vim.opt.showmode       = false -- mode is already on the lualine statusline
+vim.opt.splitkeep      = "screen" -- don't let split resizes scroll the viewport
+vim.opt.cursorlineopt  = "number,line" -- highlight line + number, but not whole block
+vim.opt.smoothscroll   = true -- page-up/down slides instead of jumping (0.12 feature)
+vim.opt.winborder      = "rounded" -- default border for every floating window
+vim.opt.helpheight     = 12
 
 -- ── Layout & splits ───────────────────────────────────────────────────
 vim.opt.splitright     = true -- vertical splits open to the right
@@ -80,6 +90,19 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	callback = function() vim.highlight.on_yank() end,
 })
 
+-- ── Better native behaviours (no remaps) ────────────────────────────────
+vim.opt.ignorecase    = true -- search is case-insensitive...
+vim.opt.smartcase     = true -- ...unless the query has an uppercase letter
+vim.opt.inccommand    = "nosplit" -- live preview of :s/.../.../ without resizing windows
+vim.opt.joinspaces    = false -- J joins with a single space, not two
+vim.opt.virtualedit   = "block" -- move vertically in visual-block mode beyond line ends
+vim.opt.timeoutlen    = 300 -- faster leader chords (queues are fine without lag)
+vim.opt.ttimeoutlen   = 50 -- terminal mode escape, snappy
+if vim.fn.executable("rg") == 1 then
+	vim.opt.grepprg  = "rg --vimgrep --smart-case"
+	vim.opt.grepformat = "%f:%l:%c:%m"
+end
+
 -- ── LSP float borders ─────────────────────────────────────────────────
 vim.lsp.handlers["textDocument/hover"] = function(err, result, ctx, config)
 	return vim.lsp.handlers.hover(err, result, ctx, vim.tbl_deep_extend("force", config or {}, { border = "rounded" }))
@@ -96,16 +119,6 @@ vim.g.netrw_preview                    = 1
 vim.api.nvim_create_autocmd("FileType", {
 	pattern  = "netrw",
 	callback = function()
-		local function hl(name)
-			return vim.api.nvim_get_hl(0, { name = name, link = false }) or {}
-		end
-		local normal = hl("Normal")
-		vim.api.nvim_set_hl(0, "netrwDir", { fg = "#7aa2f7", bold = true }) -- tokyonight blue
-		vim.api.nvim_set_hl(0, "netrwPlain", { fg = normal.fg })
-		vim.api.nvim_set_hl(0, "netrwExe", { fg = "#9ece6a", bold = true }) -- tokyonight green
-		vim.api.nvim_set_hl(0, "netrwSymLink", { fg = "#e0af68" })    -- tokyonight yellow
-		vim.api.nvim_set_hl(0, "netrwTreeBar", { fg = "#292e42" })    -- tokyonight bg_highlight
-		vim.api.nvim_set_option_value("winhighlight", "Normal:Normal", { win = 0 })
 		vim.opt_local.laststatus = 0
 		vim.opt_local.ruler = false
 	end,

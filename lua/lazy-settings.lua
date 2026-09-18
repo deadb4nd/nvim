@@ -25,7 +25,7 @@ require("lazy").setup({
 	-- ── UI ────────────────────────────────────────────────────────────────
 	ui = {
 		border      = "rounded",
-		title       = "fuck u",
+		title       = "Plugins",
 		title_pos   = "center",
 		size        = { width = 0.85, height = 0.85 },
 		pills       = true,

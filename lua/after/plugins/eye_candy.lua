@@ -22,19 +22,8 @@ return {
 			},
 		},
 		config = function(_, opts)
+			-- vesper themes Flash* highlights natively; no overrides needed
 			require("flash").setup(opts)
-			-- Tokyonight Night palette
-			local function set_hl()
-				vim.api.nvim_set_hl(0, "FlashBackdrop", { fg = "#565f89" })
-				vim.api.nvim_set_hl(0, "FlashMatch", { fg = "#ff9e64", bold = true })
-				vim.api.nvim_set_hl(0, "FlashCurrent", { fg = "#1a1b26", bg = "#7dcfff", bold = true })
-				vim.api.nvim_set_hl(0, "FlashLabel", { fg = "#1a1b26", bg = "#bb9af7", bold = true })
-				vim.api.nvim_set_hl(0, "FlashPrompt", { fg = "#1a1b26", bg = "#bb9af7", bold = true })
-				vim.api.nvim_set_hl(0, "FlashPromptIcon", { fg = "#bb9af7" })
-				vim.api.nvim_set_hl(0, "FlashCursor", { fg = "#1a1b26", bg = "#bb9af7" })
-			end
-			set_hl()
-			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_hl })
 		end,
 		keys = {
 			{
@@ -84,6 +73,21 @@ return {
 		"lukas-reineke/indent-blankline.nvim",
 		event = "BufReadPost",
 		main = "ibl",
+		opts = {
+			indent = { char = "│", tab_char = { "│" } },
+			scope = {
+				enabled = true,
+				show_start = true,
+				show_end = false,
+				highlight = { "IblScope" }, -- faint emphasis on the current block (see colors.lua)
+			},
+			exclude = {
+				filetypes = {
+					"help", "lazy", "mason", "Trouble", "NvimTree",
+					"netrw", "toggleterm", "dashboard", "neo-tree",
+				},
+			},
+		},
 	},
 
 	{
@@ -131,8 +135,4 @@ return {
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		opts = {},
 	},
-
-	{
-		"nvim-lualine/lualine.nvim",
-	}
 }

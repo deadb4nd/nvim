@@ -1,5 +1,5 @@
 -- Winbar breadcrumbs: shows current file path + symbol context (function/class/etc.)
--- Requires LSP with documentSymbolProvider (gopls, pyright, clangd, etc. all support it)
+-- Requires LSP with documentSymbolProvider (gopls, pyright, clangd, ocamllsp, etc.)
 return {
     {
         "utilyre/barbecue.nvim",
@@ -12,21 +12,86 @@ return {
         },
         opts         = {
             attach_navic       = true, -- auto-attaches navic on LspAttach
-            show_dirname       = false,
+            show_dirname       = true,  -- ./relative/path before the filename
             show_basename      = true,
             show_modified      = true,
             modified_indicator = "●",
             symbols            = {
-                separator = " › ",
-                ellipsis  = "…",
-                modified  = "●",
+                separator    = "  ",
+                ellipsis     = "…",
+                modified     = "●",
+                -- navic symbol-kind icons (ghostly, don't shout)
+                Array       = "",
+                Boolean     = "",
+                Class       = "󰠱 ",
+                Constant    = "󰏿 ",
+                Constructor = "",
+                Enum        = "",
+                EnumMember  = "",
+                Event       = "",
+                Field       = "󰜢 ",
+                File        = "󰈙 ",
+                Function    = "󰊕 ",
+                Interface   = "",
+                Key         = "󰌋 ",
+                Method      = "󰆧 ",
+                Module      = "",
+                Namespace   = "",
+                Null        = "󰟢 ",
+                Number      = "󰎠 ",
+                Object      = "󰅩 ",
+                Operator    = "󰆕 ",
+                Package     = "󰆏 ",
+                Property    = "󰜢 ",
+                String      = "󰉿 ",
+                Struct      = "󰙅 ",
+                TypeParameter = "󰊄 ",
+                Variable    = "󰀫 ",
             },
             exclude_filetypes  = {
                 "netrw", "toggleterm", "NvimTree",
                 "Trouble", "lazy", "mason", "help",
             },
-            -- Inherit from the active colorscheme for best integration
-            theme              = "auto",
+            -- vesper + apple: darkened warm bg, cool steel-blue accent
+            theme = {
+                normal     = { fg = "#c2b9ac", bg = "#15140f" },
+                inactive   = { fg = "#5c554c", bg = "#191815" },
+
+                ellipsis   = { fg = "#5c554c" },
+                separator  = { fg = "#5c554c" },
+                modified   = { fg = "#b88878" },
+
+                dirname    = { fg = "#5c554c" },
+                basename   = { fg = "#d4cbbe", bold = true },
+                context    = { fg = "#9a9185" },
+
+                context_file            = { fg = "#9a9185" },
+                context_module          = { fg = "#9a9185" },
+                context_namespace       = { fg = "#7fa8b8" },
+                context_package         = { fg = "#9a9185" },
+                context_class           = { fg = "#7fa8b8" },
+                context_method          = { fg = "#8899ab" },
+                context_property        = { fg = "#8899ab" },
+                context_field           = { fg = "#8899ab" },
+                context_constructor     = { fg = "#7fa8b8" },
+                context_enum            = { fg = "#7fa8b8" },
+                context_interface       = { fg = "#7fa8b8" },
+                context_function        = { fg = "#8899ab" },
+                context_variable        = { fg = "#c2b9ac" },
+                context_constant        = { fg = "#c0a878" },
+                context_string          = { fg = "#94a482" },
+                context_number          = { fg = "#c0a878" },
+                context_boolean         = { fg = "#c0a878" },
+                context_array           = { fg = "#8899ab" },
+                context_object          = { fg = "#c2b9ac" },
+                context_key             = { fg = "#9a9185" },
+                context_null            = { fg = "#5c554c" },
+                context_enum_member     = { fg = "#c0a878" },
+                context_struct          = { fg = "#7fa8b8" },
+                context_event           = { fg = "#8899ab" },
+                context_operator        = { fg = "#7d7469" },
+                context_type_parameter  = { fg = "#7fa8b8" },
+            },
         },
     },
 }

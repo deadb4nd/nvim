@@ -1,1 +1,0 @@
-require("glitch").setup()
