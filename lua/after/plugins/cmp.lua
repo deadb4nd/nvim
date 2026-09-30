@@ -357,39 +357,39 @@ return {
 				vim.api.nvim_set_hl(0, "CmpBorder", { link = "FloatBorder" })
 				vim.api.nvim_set_hl(0, "CmpDoc", { link = "NormalFloat" })
 				vim.api.nvim_set_hl(0, "CmpDocBorder", { link = "FloatBorder" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#c2b9ac" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#8899ab", bold = true })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#8899ab", bold = true })
-				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#5c554c" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#f5ead2" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#ffaf4d", bold = true })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#ffaf4d", bold = true })
+				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#8f7e5c" })
 
 				local kind_colors = {
-					-- vesper + apple semantic family: steel=fns, lilac=kw,
-					-- slate=types, amber=values, moss=strings
-					Text = "#9a9185",
-					Method = "#8899ab",
-					Function = "#8899ab",
-					Constructor = "#7fa8b8",
-					Field = "#9a9185",
-					Variable = "#c2b9ac",
-					Class = "#7fa8b8",
-					Interface = "#7fa8b8",
-					Module = "#7d7469",
-					Property = "#7fa8b8",
-					Unit = "#c0a878",
-					Value = "#c0a878",
-					Enum = "#7fa8b8",
-					Keyword = "#ab98c0",
-					Snippet = "#94a482",
-					Color = "#8899ab",
-					File = "#7d7469",
-					Reference = "#8899ab",
-					Folder = "#7d7469",
-					EnumMember = "#c0a878",
-					Constant = "#c0a878",
-					Struct = "#7fa8b8",
-					Event = "#8899ab",
-					Operator = "#7d7469",
-					TypeParameter = "#7fa8b8",
+					-- hearth: sun=functions, moss=types, gold=keywords,
+					-- sky=literals, copper=strings
+					Text = "#d6c7a2",
+					Method = "#f7d24b",
+					Function = "#f7d24b",
+					Constructor = "#a9cb58",
+					Field = "#74b5e3",
+					Variable = "#f5ead2",
+					Class = "#a9cb58",
+					Interface = "#a9cb58",
+					Module = "#d6c7a2",
+					Property = "#74b5e3",
+					Unit = "#ef8a3c",
+					Value = "#74b5e3",
+					Enum = "#a9cb58",
+					Keyword = "#ffaf4d",
+					Snippet = "#a9cb58",
+					Color = "#f58fa7",
+					File = "#4bc5af",
+					Reference = "#f7d24b",
+					Folder = "#4bc5af",
+					EnumMember = "#ef8a3c",
+					Constant = "#74b5e3",
+					Struct = "#a9cb58",
+					Event = "#f7d24b",
+					Operator = "#d6c7a2",
+					TypeParameter = "#a9cb58",
 				}
 				for kind, color in pairs(kind_colors) do
 					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind, { fg = color })
@@ -612,7 +612,13 @@ return {
 					map("[d", vim.diagnostic.goto_prev, "Previous [D]iagnostic")
 
 					map("<leader>df", vim.diagnostic.open_float, "Diagnostic Float")
-					map("<leader>cl", vim.lsp.codelens.run, "[C]ode [L]ens run")
+				map("<leader>cl", vim.lsp.codelens.run, "[C]ode [L]ens run")
+				map("<leader>oi", function()
+					vim.lsp.buf.code_action({
+						context = { only = { "source.organizeImports" }, diagnostics = {} },
+						apply = true,
+					})
+				end, "Organize Imports")
 
 					local client = vim.lsp.get_clients({ id = event.data.client_id })[1]
 					if client then
@@ -620,13 +626,7 @@ return {
 							vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
 						end
 						if client.server_capabilities.codeLensProvider then
-							local augrp = vim.api.nvim_create_augroup("lsp-codelens", { clear = true })
-							vim.api.nvim_create_autocmd({ "BufEnter", "InsertLeave", "TextChanged" }, {
-								buffer = event.buf,
-								group = augrp,
-								callback = vim.lsp.codelens.refresh,
-								desc = "LSP: refresh code lens",
-							})
+							vim.lsp.codelens.enable(true, { bufnr = event.buf })
 						end
 						if client.server_capabilities.documentHighlightProvider then
 							local augrp = vim.api.nvim_create_augroup("lsp-highlight", { clear = false })
@@ -848,6 +848,75 @@ return {
 						},
 					},
 				},
+				-- ══ Web dev (TS/JS, React, Tailwind, CSS, HTML, JSON) ─────────
+				vtsls = {
+					settings = {
+						vtsls = {
+							autoUseWorkspaceTsdk = true,
+						},
+						typescript = {
+							inlayHints = {
+								parameterNames = { enabled = "all" },
+								parameterTypes = { enabled = true },
+								variableTypes = { enabled = true },
+								propertyDeclarationTypes = { enabled = true },
+								functionLikeReturnTypes = { enabled = true },
+								enumMemberValues = { enabled = true },
+							},
+							tsserver = {
+								-- cap memory: avoids GC stalls on big repos
+								maxTsServerMemory = 8192,
+								-- whole-project type-checking ON: catches cross-file
+								-- errors live across the codebase (costs some CPU)
+								enableProjectDiagnostics = true,
+							},
+							suggest = {
+								-- auto-imports on every keystroke are the #2 lag source
+								-- on large codebases; keep insertText faster feedback
+								includeCompletionsForModuleExports = false,
+								includeCompletionsWithInsertText = true,
+								completeFunctionCalls = false,
+							},
+						},
+						javascript = {
+							inlayHints = {
+								parameterNames = { enabled = "all" },
+								parameterTypes = { enabled = true },
+								variableTypes = { enabled = true },
+								propertyDeclarationTypes = { enabled = true },
+								functionLikeReturnTypes = { enabled = true },
+								enumMemberValues = { enabled = true },
+							},
+							tsserver = {
+								maxTsServerMemory = 8192,
+								enableProjectDiagnostics = true,
+							},
+							suggest = {
+								includeCompletionsForModuleExports = false,
+								includeCompletionsWithInsertText = true,
+								completeFunctionCalls = false,
+							},
+						},
+					},
+				},
+				tailwindcss = {
+					settings = {
+						tailwindCSS = {
+							experimental = { classRegex = true },
+							validate = true,
+						},
+					},
+				},
+				cssls = {},
+				html = {},
+				jsonls = {},
+				eslint = {
+					settings = {
+						format = false, -- prettier owns formatting
+						workingDirectories = { mode = "auto" },
+					},
+				},
+				emmet_ls = {},
 			}
 
 			vim.lsp.enable("kotlin_language_server")
@@ -876,6 +945,12 @@ return {
 				kotlin_language_server = "kotlin-language-server",
 				lua_ls = "lua-language-server",
 				rust_analyzer = "rust-analyzer",
+				tailwindcss = "tailwindcss-language-server",
+				cssls = "css-lsp",
+				html = "html-lsp",
+				jsonls = "json-lsp",
+				eslint = "eslint-lsp",
+				emmet_ls = "emmet-ls",
 			}
 			ensure_installed = vim.tbl_map(function(s)
 				return mason_name[s] or s

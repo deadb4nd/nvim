@@ -1,35 +1,36 @@
--- lualine: clean IDE-ish global statusline, matched to vesper.
+-- lualine: clean IDE-ish global statusline, matched to hearth.
 return {
 	{
 		"nvim-lualine/lualine.nvim",
 		event = "VeryLazy",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		opts = function()
-			-- vesper + apple: warm grey + cool steel-blue accent
+			-- hearth — warm candlelit, gold main accent (alacritty/tmux/zsh share it)
 			local c = {
-				black1  = "#15140f", -- bg0 (mode pill text)
-				black2  = "#191815", -- bg (editor canvas)
-				black3  = "#242320", -- bg3 (section bars)
-				black5  = "#2b2824", -- bg4 (selection-ish)
-				black6  = "#5c554c", -- fg4 (inactive)
-				ash     = "#5c554c", -- fg4 (comment)
-				gray    = "#c2b9ac", -- fg1 (main text)
-				blue    = "#8899ab", -- steel-blue — normal mode pill
-				green   = "#94a482", -- moss — insert
-				yellow  = "#9a9185", -- fg2 — command
-				orange  = "#b88878", -- coral — visual
-				pink    = "#b88878", -- coral — replace
-				teal    = "#8899ab", -- steel-blue — terminal
-				red     = "#b88878",
+				black1  = "#14100a", -- canvas (mode pill text)
+				black2  = "#1e1811", -- raised bar
+				black3  = "#14100a", -- section bars
+				black5  = "#342a1a", -- hover/selection-ish
+				black6  = "#6e5e40", -- inactive
+				ash     = "#8f7e5c", -- muted
+				gray    = "#f5ead2", -- text
+				gold    = "#ffaf4d", -- amber/gold — normal mode pill (MAIN)
+				moss    = "#a9cb58", -- green — insert
+				sun     = "#f7d24b", -- yellow — command
+				ember   = "#ef8a3c", -- copper — visual
+				fire    = "#f04a4e", -- red — replace
+				lagoon  = "#4bc5af", -- teal — terminal
+				slate   = "#74b5e3",
+				red     = "#f04a4e",
 			}
 
 			local theme = {
-				normal = { a = { fg = c.black1, bg = c.blue },      b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				insert = { a = { fg = c.black1, bg = c.green },    b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				visual = { a = { fg = c.black1, bg = c.orange },   b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				replace = { a = { fg = c.black1, bg = c.red },     b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				command = { a = { fg = c.black1, bg = c.yellow },  b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				terminal = { a = { fg = c.black1, bg = c.teal },   b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
+				normal = { a = { fg = c.black1, bg = c.gold },      b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
+				insert = { a = { fg = c.black1, bg = c.moss },     b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
+				visual = { a = { fg = c.black1, bg = c.ember },    b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
+				replace = { a = { fg = c.black1, bg = c.fire },    b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
+				command = { a = { fg = c.black1, bg = c.sun },     b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
+				terminal = { a = { fg = c.black1, bg = c.lagoon }, b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
 				inactive = {
 					a = { fg = c.black6, bg = c.black2, gui = "bold" },
 					b = { fg = c.black6, bg = c.black2 },
@@ -60,15 +61,15 @@ return {
 						{
 							function()
 								if vim.bo.filetype == "toggleterm" then
-									return "TERM"
+									return "♥ TERM"
 								end
-								return mode_map[vim.fn.mode()] or vim.fn.mode():upper()
+								return "♥ " .. (mode_map[vim.fn.mode()] or vim.fn.mode():upper())
 							end,
 							padding = { left = 1, right = 1 },
 						},
 					},
 					lualine_b = {
-						{ "branch", icon = "", color = { fg = c.green } },
+						{ "branch", icon = "", color = { fg = c.gold } },
 						{ "diff", symbols = { added = "+", modified = "~", removed = "-" }, color = { fg = c.ash }, padding = { left = 1 } },
 						{
 							"diagnostics",

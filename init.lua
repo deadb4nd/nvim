@@ -22,6 +22,10 @@ require("lazy-settings")
 require("display-settings")
 require("after.plugins")
 
+-- Hearth — warm candlelit scale tuned for a 2200K display.
+-- Colors are defined in lua/hearth.lua (loaded via colors/hearth.vim).
+vim.cmd.colorscheme("hearth")
+
 vim.cmd([[
   autocmd BufWritePre *.c,*.h Neoformat
 ]])

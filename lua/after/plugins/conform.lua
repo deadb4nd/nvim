@@ -1,7 +1,7 @@
 return {
 	{
 		"stevearc/conform.nvim",
-		event = { "BufWritePre", "BufReadPre" },
+		event = { "BufWritePre" },
 		opts = {
 			notify_on_error = false,
 			formatters_by_ft = {
@@ -14,6 +14,16 @@ return {
 				htmldjango = { "djlint" },
 				css = { "prettier" },
 				javascript = { "prettier" },
+				typescript = { "prettier" },
+				typescriptreact = { "prettier" },
+				javascriptreact = { "prettier" },
+				json = { "prettier" },
+				jsonc = { "prettier" },
+				html = { "prettier" },
+				scss = { "prettier" },
+				less = { "prettier" },
+				markdown = { "prettier" },
+				yaml = { "prettier" },
 			},
 			formatters = {
 				clang_format = {

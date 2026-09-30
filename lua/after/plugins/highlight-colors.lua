@@ -7,6 +7,6 @@ return {
             virtual_symbol = "⬤",
             virtual_symbol_prefix = "",
         })
-        vim.api.nvim_set_hl(0, "HighlightColorsVirtual", { fg = "#8899ab", bg = "NONE", bold = true })
+        vim.api.nvim_set_hl(0, "HighlightColorsVirtual", { fg = "#ffaf4d", bg = "NONE", bold = true })
     end,
 }

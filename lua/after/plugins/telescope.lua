@@ -49,7 +49,7 @@ return {
 			end
 
 			-- ── Setup ─────────────────────────────────────────────────────
-			-- (Telescope* highlights are themed by vesper natively.)
+			-- (Telescope* highlights are themed by hearth natively.)
 			telescope.setup({
 				defaults = {
 					prompt_prefix = "  ",
@@ -258,6 +258,7 @@ return {
 				builtin.live_grep({ additional_args = { "--hidden", "--respect-gitignore" } })
 			end, { desc = " Live Grep (Project)" })
 
+			vim.keymap.set("n", "<leader>fo", builtin.oldfiles, { desc = " Old Files (Recent)" })
 			vim.keymap.set("n", "<leader>?", builtin.oldfiles, { desc = " History" })
 			vim.keymap.set("n", "<leader>b", builtin.buffers, { desc = "󰓩 Buffers" })
 			vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = " Help Tags" })

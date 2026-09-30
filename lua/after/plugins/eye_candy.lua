@@ -22,7 +22,7 @@ return {
 			},
 		},
 		config = function(_, opts)
-			-- vesper themes Flash* highlights natively; no overrides needed
+			-- hearth themes Flash* highlights natively; no overrides needed
 			require("flash").setup(opts)
 		end,
 		keys = {
@@ -96,11 +96,12 @@ return {
 		opts = {},
 	},
 
-	{ "stevearc/oil.nvim" },
+	{ "stevearc/oil.nvim", cmd = { "Oil" } },
 
 	{
 		"3rd/image.nvim",
 		build = false, -- skip the luarocks build step, see plugin README
+		ft = { "markdown", "vimwiki" },
 		opts = {
 			backend = "kitty",
 			processor = "magick_cli",
@@ -128,11 +129,5 @@ return {
 			pane_position = "right",
 			pane_size = 40,
 		},
-	},
-
-	{
-		"folke/trouble.nvim",
-		dependencies = { "nvim-tree/nvim-web-devicons" },
-		opts = {},
 	},
 }
