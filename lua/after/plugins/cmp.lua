@@ -357,39 +357,39 @@ return {
 				vim.api.nvim_set_hl(0, "CmpBorder", { link = "FloatBorder" })
 				vim.api.nvim_set_hl(0, "CmpDoc", { link = "NormalFloat" })
 				vim.api.nvim_set_hl(0, "CmpDocBorder", { link = "FloatBorder" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#f5ead2" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#ffaf4d", bold = true })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#ffaf4d", bold = true })
-				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#8f7e5c" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#EAF0FA" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#64B5FF", bold = false })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#64B5FF", bold = false })
+				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#6C7A92" })
 
 				local kind_colors = {
-					-- hearth: sun=functions, moss=types, gold=keywords,
-					-- sky=literals, copper=strings
-					Text = "#d6c7a2",
-					Method = "#f7d24b",
-					Function = "#f7d24b",
-					Constructor = "#a9cb58",
-					Field = "#74b5e3",
-					Variable = "#f5ead2",
-					Class = "#a9cb58",
-					Interface = "#a9cb58",
-					Module = "#d6c7a2",
-					Property = "#74b5e3",
-					Unit = "#ef8a3c",
-					Value = "#74b5e3",
-					Enum = "#a9cb58",
-					Keyword = "#ffaf4d",
-					Snippet = "#a9cb58",
-					Color = "#f58fa7",
-					File = "#4bc5af",
-					Reference = "#f7d24b",
-					Folder = "#4bc5af",
-					EnumMember = "#ef8a3c",
-					Constant = "#74b5e3",
-					Struct = "#a9cb58",
-					Event = "#f7d24b",
-					Operator = "#d6c7a2",
-					TypeParameter = "#a9cb58",
+					-- Starless: cobalt=keywords, amber=functions, ice=types,
+					-- sage=strings, lavender=constants, rose=special
+					Text = "#B8C4D6",
+					Method = "#F5C46F",
+					Function = "#F5C46F",
+					Constructor = "#79D7E3",
+					Field = "#8FBCE6",
+					Variable = "#EAF0FA",
+					Class = "#79D7E3",
+					Interface = "#79D7E3",
+					Module = "#79D7E3",
+					Property = "#8FBCE6",
+					Unit = "#C7A6FF",
+					Value = "#C7A6FF",
+					Enum = "#79D7E3",
+					Keyword = "#64B5FF",
+					Snippet = "#97D4A6",
+					Color = "#C7A6FF",
+					File = "#B8C4D6",
+					Reference = "#F5C46F",
+					Folder = "#B8C4D6",
+					EnumMember = "#C7A6FF",
+					Constant = "#C7A6FF",
+					Struct = "#79D7E3",
+					Event = "#EBCB8B",
+					Operator = "#B8C4D6",
+					TypeParameter = "#79D7E3",
 				}
 				for kind, color in pairs(kind_colors) do
 					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind, { fg = color })
@@ -501,7 +501,7 @@ return {
 	-- ══════════════════════════════════════════════════════════════════════
 	{
 		"neovim/nvim-lspconfig",
-		event = "VeryLazy",
+		event = { "BufReadPre", "BufNewFile", "VeryLazy" },
 		dependencies = {
 			{ "williamboman/mason.nvim", cmd = { "Mason", "MasonInstall", "MasonUpdate" } },
 			"williamboman/mason-lspconfig.nvim",
@@ -612,13 +612,13 @@ return {
 					map("[d", vim.diagnostic.goto_prev, "Previous [D]iagnostic")
 
 					map("<leader>df", vim.diagnostic.open_float, "Diagnostic Float")
-				map("<leader>cl", vim.lsp.codelens.run, "[C]ode [L]ens run")
-				map("<leader>oi", function()
-					vim.lsp.buf.code_action({
-						context = { only = { "source.organizeImports" }, diagnostics = {} },
-						apply = true,
-					})
-				end, "Organize Imports")
+					map("<leader>cl", vim.lsp.codelens.run, "[C]ode [L]ens run")
+					map("<leader>oi", function()
+						vim.lsp.buf.code_action({
+							context = { only = { "source.organizeImports" }, diagnostics = {} },
+							apply = true,
+						})
+					end, "Organize Imports")
 
 					local client = vim.lsp.get_clients({ id = event.data.client_id })[1]
 					if client then
@@ -666,46 +666,46 @@ return {
 						".git"
 					),
 				},
-				ocamllsp = {
-					filetypes = { "ocaml", "reason" },
-					-- nvim 0.12: as a function, `cmd` must return an RPC client,
-					-- NOT an argv list. Resolve the binary up-front instead.
-					cmd = (function()
-						if vim.fn.executable("ocamllsp") == 1 then
-							return { "ocamllsp" }
-						end
-						local opam_lsp = vim.fn.expand("~/.opam/default/bin/ocamllsp")
-						if vim.fn.executable(opam_lsp) == 1 then
-							return { opam_lsp }
-						end
-						return {}
-					end)(),
-					-- ocamllsp spawns `ocamlformat-rpc`/`ocamlformat` (for hover types)
-					-- from ITS env. Ensure the opam switch bin is on the server PATH
-					-- even when nvim was launched without the opam env sourced.
-					cmd_env = {
-						PATH = (function()
-							local opam_bin = vim.fn.expand("~/.opam/default/bin")
-							local cur = vim.env.PATH or ""
-							if vim.fn.glob(opam_bin .. "/ocamlformat-rpc") ~= "" and not cur:find(opam_bin, 1, true) then
-								return opam_bin .. ":" .. cur
-							end
-							return cur
-						end)(),
-					},
-					settings = {
-						codelens = { enable = true },
-						inlayHints = { enable = true },
-						extendedHover = { enable = true },
-						duneDiagnostics = { enable = true },
-						syntaxDocumentation = { enable = true },
-					},
-					on_attach = function(client, bufnr)
-						if client.server_capabilities.inlayHintProvider then
-							vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-						end
-					end,
-				},
+				-- ocamllsp = {
+				-- 	filetypes = { "ocaml", "reason" },
+				-- 	-- nvim 0.12: as a function, `cmd` must return an RPC client,
+				-- 	-- NOT an argv list. Resolve the binary up-front instead.
+				-- 	cmd = (function()
+				-- 		if vim.fn.executable("ocamllsp") == 1 then
+				-- 			return { "ocamllsp" }
+				-- 		end
+				-- 		local opam_lsp = vim.fn.expand("~/.opam/default/bin/ocamllsp")
+				-- 		if vim.fn.executable(opam_lsp) == 1 then
+				-- 			return { opam_lsp }
+				-- 		end
+				-- 		return {}
+				-- 	end)(),
+				-- 	-- ocamllsp spawns `ocamlformat-rpc`/`ocamlformat` (for hover types)
+				-- 	-- from ITS env. Ensure the opam switch bin is on the server PATH
+				-- 	-- even when nvim was launched without the opam env sourced.
+				-- 	cmd_env = {
+				-- 		PATH = (function()
+				-- 			local opam_bin = vim.fn.expand("~/.opam/default/bin")
+				-- 			local cur = vim.env.PATH or ""
+				-- 			if vim.fn.glob(opam_bin .. "/ocamlformat-rpc") ~= "" and not cur:find(opam_bin, 1, true) then
+				-- 				return opam_bin .. ":" .. cur
+				-- 			end
+				-- 			return cur
+				-- 		end)(),
+				-- 	},
+				-- 	settings = {
+				-- 		codelens = { enable = true },
+				-- 		inlayHints = { enable = true },
+				-- 		extendedHover = { enable = true },
+				-- 		duneDiagnostics = { enable = true },
+				-- 		syntaxDocumentation = { enable = true },
+				-- 	},
+				-- 	on_attach = function(client, bufnr)
+				-- 		if client.server_capabilities.inlayHintProvider then
+				-- 			vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+				-- 		end
+				-- 	end,
+				-- },
 				gopls = {
 					settings = {
 						gopls = {
@@ -816,7 +816,7 @@ return {
 						"--all-scopes-completion", -- complete symbols not yet imported/visible
 						"--pch-storage=memory", -- faster, avoids disk churn (uses more RAM)
 						"--header-insertion-decorators", -- shows • next to auto-inserted headers
-						"-j=4",          -- parallel indexing workers, tune to your cores
+						"-j=4",        -- parallel indexing workers, tune to your cores
 					},
 					init_options = {
 						usePlaceholders = true,

@@ -1,0 +1,58 @@
+# Nmap 7.98 scan initiated Thu Nov 26 16:32:20 2026 as: nmap -A -sC -p- -oN out_scan.txt 10.114.161.6
+Nmap scan report for 10.114.161.6
+Host is up (0.033s latency).
+Not shown: 65532 closed tcp ports (reset)
+PORT      STATE SERVICE VERSION
+22/tcp    open  ssh     OpenSSH 9.6p1 Ubuntu 3ubuntu13.5 (Ubuntu Linux; protocol 2.0)
+| ssh-hostkey: 
+|   256 dc:78:68:94:e2:bc:b0:a4:8f:cc:2d:e9:ac:3c:af:72 (ECDSA)
+|_  256 d8:d5:32:c6:46:fa:f1:39:fb:57:09:96:03:4d:c8:bd (ED25519)
+8080/tcp  open  http    Werkzeug httpd 3.1.8 (Python 3.12.3)
+|_http-title: Instrument Cluster
+|_http-server-header: Werkzeug/3.1.8 Python/3.12.3
+29536/tcp open  unknown
+| fingerprint-strings: 
+|   DNSStatusRequestTCP, DNSVersionBindReqTCP, FourOhFourRequest, GenericLines, GetRequest, HTTPOptions, Help, JavaRMI, Kerberos, LANDesk-RC, LDAPBindReq, LDAPSearchReq, LPDString, NCP, NULL, NotesRPC, RPCCheck, RTSPRequest, SIPOptions, SMBProgNeg, SSLSessionReq, TLSSessionReq, TerminalServer, TerminalServerCookie, WMSRequest, X11Probe, afp, giop, ms-sql-s, oracle-tns: 
+|_    < hi >
+1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
+SF-Port29536-TCP:V=7.98%I=7%D=11/26%Time=6B08511D%P=x86_64-pc-linux-gnu%r(
+SF:NULL,6,"<\x20hi\x20>")%r(GenericLines,6,"<\x20hi\x20>")%r(GetRequest,6,
+SF:"<\x20hi\x20>")%r(HTTPOptions,6,"<\x20hi\x20>")%r(RTSPRequest,6,"<\x20h
+SF:i\x20>")%r(RPCCheck,6,"<\x20hi\x20>")%r(DNSVersionBindReqTCP,6,"<\x20hi
+SF:\x20>")%r(DNSStatusRequestTCP,6,"<\x20hi\x20>")%r(Help,6,"<\x20hi\x20>"
+SF:)%r(SSLSessionReq,6,"<\x20hi\x20>")%r(TerminalServerCookie,6,"<\x20hi\x
+SF:20>")%r(TLSSessionReq,6,"<\x20hi\x20>")%r(Kerberos,6,"<\x20hi\x20>")%r(
+SF:SMBProgNeg,6,"<\x20hi\x20>")%r(X11Probe,6,"<\x20hi\x20>")%r(FourOhFourR
+SF:equest,6,"<\x20hi\x20>")%r(LPDString,6,"<\x20hi\x20>")%r(LDAPSearchReq,
+SF:6,"<\x20hi\x20>")%r(LDAPBindReq,6,"<\x20hi\x20>")%r(SIPOptions,6,"<\x20
+SF:hi\x20>")%r(LANDesk-RC,6,"<\x20hi\x20>")%r(TerminalServer,6,"<\x20hi\x2
+SF:0>")%r(NCP,6,"<\x20hi\x20>")%r(NotesRPC,6,"<\x20hi\x20>")%r(JavaRMI,6,"
+SF:<\x20hi\x20>")%r(WMSRequest,6,"<\x20hi\x20>")%r(oracle-tns,6,"<\x20hi\x
+SF:20>")%r(ms-sql-s,6,"<\x20hi\x20>")%r(afp,6,"<\x20hi\x20>")%r(giop,6,"<\
+SF:x20hi\x20>");
+No exact OS matches for host (If you know what OS is running on it, see https://nmap.org/submit/ ).
+TCP/IP fingerprint:
+OS:SCAN(V=7.98%E=4%D=11/26%OT=22%CT=1%CU=37945%PV=Y%DS=3%DC=T%G=Y%TM=6B0851
+OS:C5%P=x86_64-pc-linux-gnu)SEQ(SP=102%GCD=1%ISR=107%TI=Z%CI=Z%TS=21)SEQ(SP
+OS:=104%GCD=1%ISR=109%TI=Z%CI=Z%II=I%TS=21)SEQ(SP=107%GCD=1%ISR=106%TI=Z%CI
+OS:=Z%TS=22)SEQ(SP=107%GCD=1%ISR=10A%TI=Z%CI=Z%TS=20)SEQ(SP=108%GCD=1%ISR=1
+OS:0C%TI=Z%CI=Z%II=I%TS=21)OPS(O1=M4E8ST11NW9%O2=M4E8ST11NW9%O3=M4E8NNT11NW
+OS:9%O4=M4E8ST11NW9%O5=M4E8ST11NW9%O6=M4E8ST11)WIN(W1=F4B3%W2=F4B3%W3=F4B3%
+OS:W4=F4B3%W5=F4B3%W6=F4B3)ECN(R=Y%DF=Y%T=40%W=F507%O=M4E8NNSNW9%CC=Y%Q=)T1
+OS:(R=Y%DF=Y%T=40%S=O%A=S+%F=AS%RD=0%Q=)T2(R=N)T3(R=N)T4(R=Y%DF=Y%T=40%W=0%
+OS:S=A%A=Z%F=R%O=%RD=0%Q=)T5(R=Y%DF=Y%T=40%W=0%S=Z%A=S+%F=AR%O=%RD=0%Q=)T6(
+OS:R=Y%DF=Y%T=40%W=0%S=A%A=Z%F=R%O=%RD=0%Q=)T7(R=Y%DF=Y%T=40%W=0%S=Z%A=S+%F
+OS:=AR%O=%RD=0%Q=)U1(R=Y%DF=N%T=40%IPL=164%UN=0%RIPL=G%RID=G%RIPCK=G%RUCK=G
+OS:%RUD=G)IE(R=Y%DFI=N%T=40%CD=S)
+
+Network Distance: 3 hops
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+TRACEROUTE (using port 1025/tcp)
+HOP RTT      ADDRESS
+1   31.67 ms 192.168.128.1
+2   ...
+3   32.96 ms 10.114.161.6
+
+OS and Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Thu Nov 26 16:35:33 2026 -- 1 IP address (1 host up) scanned in 193.50 seconds

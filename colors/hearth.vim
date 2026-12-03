@@ -1,5 +1,5 @@
-" Hearth — warm candlelit colorscheme (see lua/hearth.lua)
+" Hearth — high-contrast dark variant. Palette + reasoning in ../lua/hearth.lua
 highlight clear
 set background=dark
-let g:colors_name='hearth'
-lua require('hearth').apply()
+lua require('hearth').apply('night')
+lua require('hearth_lsp').setup()

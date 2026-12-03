@@ -20,8 +20,8 @@ vim.opt.hlsearch = false
 vim.opt.scrolloff = 8
 vim.opt.sidescrolloff = 8
 vim.opt.signcolumn = "yes:2"
-vim.opt.updatetime = 10
-vim.opt.colorcolumn = "80"
+vim.opt.updatetime = 100
+vim.opt.colorcolumn = "100"
 vim.opt.shortmess:append("sI")
 vim.opt.pumblend       = 0
 vim.opt.winblend       = 0
@@ -96,6 +96,9 @@ vim.opt.smartcase     = true -- ...unless the query has an uppercase letter
 vim.opt.inccommand    = "nosplit" -- live preview of :s/.../.../ without resizing windows
 vim.opt.joinspaces    = false -- J joins with a single space, not two
 vim.opt.virtualedit   = "block" -- move vertically in visual-block mode beyond line ends
+vim.opt.list          = true
+vim.opt.listchars     = { tab = "» ", trail = "·", nbsp = "␣" }
+vim.opt.clipboard     = "unnamedplus"
 vim.opt.timeoutlen    = 300 -- faster leader chords (queues are fine without lag)
 vim.opt.ttimeoutlen   = 50 -- terminal mode escape, snappy
 if vim.fn.executable("rg") == 1 then

@@ -7,8 +7,15 @@ return {
 		event = "VeryLazy",
 		opts = {
 			labels = "asdfghjklqwertyuiopzxcvbnm",
-			search = { enabled = false },
-			modes = { search = { enabled = false }, char = { enabled = false } },
+			-- `/` and `?` become flash multi-jump search: one keystroke lists
+			-- every match on screen, a letter takes you to any of them, then
+			-- `<C-s>` pops you back to the original position.
+			search = { enabled = true },
+			modes = { search = { enabled = true }, char = { enabled = false } },
+			jump = {
+				direction = "auto", -- `s` goes forward or back depending on cursor
+				labels = true,
+			},
 			highlight = {
 				backdrop = true,
 				matches = true,

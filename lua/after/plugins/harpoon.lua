@@ -2,18 +2,16 @@ return {
 	{
 		"ThePrimeagen/harpoon",
 		event = "VeryLazy",
+		build = ":Make",
 		config = function()
-			local mark = require("harpoon.mark")
 			local ui = require("harpoon.ui")
 
-			vim.keymap.set("n", "<leader>s", mark.add_file, { desc = "Harpoon: add file" })
+			-- Deliberately NOT `<leader>s`: that chord is the session namespace and
+			-- remaps.lua already owns the whole <leader>h* harpoon section. Binding
+			-- it in two places meant the winner depended on plugin load order.
+			-- Slots 1-4 deliberately stay off <C-j/k/l> — those are window movement
+			-- and are hot enough that stealing them costs more than it saves.
 			vim.keymap.set("n", "<C-e>", ui.toggle_quick_menu, { desc = "Harpoon: quick menu" })
-
-			for i, key in ipairs({ "j", "k", "l", "n" }) do
-				vim.keymap.set("n", "<C-" .. key .. ">", function()
-					ui.nav_file(i)
-				end, { desc = "Harpoon: nav file " .. tostring(i) })
-			end
 		end,
 	},
 	{ "normen/vim-pio", event = "VeryLazy" },

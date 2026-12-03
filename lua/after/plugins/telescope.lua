@@ -52,16 +52,16 @@ return {
 			-- (Telescope* highlights are themed by hearth natively.)
 			telescope.setup({
 				defaults = {
-					prompt_prefix = "  ",
-					selection_caret = "  ",
-					entry_prefix = "   ",
+					prompt_prefix = "  ▸ ",
+					selection_caret = "  ▸ ",
+					entry_prefix = "    ",
 					multi_icon = " 󰄬 ",
 
 					border = true,
-					borderchars = { " ", " ", " ", " ", " ", " ", " ", " " },
+					borderchars = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
 
-					results_title = "",
-					prompt_title = "",
+					results_title = " Results ",
+					prompt_title = " Starless ",
 					preview_title = "",
 
 					sorting_strategy = "ascending",
@@ -69,7 +69,7 @@ return {
 					layout_config = {
 						horizontal = {
 							prompt_position = "top",
-							preview_width = 0.58,
+							preview_width = 0.62,
 							mirror = false,
 						},
 						width = 0.92,
@@ -221,7 +221,7 @@ return {
 					["ui-select"] = {
 						require("telescope.themes").get_cursor({
 							border = true,
-							borderchars = { " ", " ", " ", " ", " ", " ", " ", " " },
+							borderchars = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
 							winblend = 0,
 							previewer = false,
 							layout_config = { width = 0.4, height = 0.4 },

@@ -1,111 +1,74 @@
--- lualine: clean IDE-ish global statusline, matched to hearth.
+-- Starless lualine — clean, professional, cobalt as the only loud signal.
 return {
 	{
 		"nvim-lualine/lualine.nvim",
 		event = "VeryLazy",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
-		opts = function()
-			-- hearth — warm candlelit, gold main accent (alacritty/tmux/zsh share it)
-			local c = {
-				black1  = "#14100a", -- canvas (mode pill text)
-				black2  = "#1e1811", -- raised bar
-				black3  = "#14100a", -- section bars
-				black5  = "#342a1a", -- hover/selection-ish
-				black6  = "#6e5e40", -- inactive
-				ash     = "#8f7e5c", -- muted
-				gray    = "#f5ead2", -- text
-				gold    = "#ffaf4d", -- amber/gold — normal mode pill (MAIN)
-				moss    = "#a9cb58", -- green — insert
-				sun     = "#f7d24b", -- yellow — command
-				ember   = "#ef8a3c", -- copper — visual
-				fire    = "#f04a4e", -- red — replace
-				lagoon  = "#4bc5af", -- teal — terminal
-				slate   = "#74b5e3",
-				red     = "#f04a4e",
+		config = function()
+			local p = {
+				bg0 = "#1D2129",
+				bg1 = "#232A35",
+				bg2 = "#2A3342",
+				bg3 = "#343F52",
+				fg = "#EAF0FA",
+				dim = "#B8C4D6",
+				muted = "#6C7A92",
+				cobalt = "#64B5FF",
+				ice = "#79D7E3",
+				sage = "#97D4A6",
+				amber = "#EBCB8B",
+				lavender = "#C7A6FF",
+				rose = "#FF869A",
 			}
 
-			local theme = {
-				normal = { a = { fg = c.black1, bg = c.gold },      b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				insert = { a = { fg = c.black1, bg = c.moss },     b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				visual = { a = { fg = c.black1, bg = c.ember },    b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				replace = { a = { fg = c.black1, bg = c.fire },    b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				command = { a = { fg = c.black1, bg = c.sun },     b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
-				terminal = { a = { fg = c.black1, bg = c.lagoon }, b = { fg = c.gray, bg = c.black3 }, c = { fg = c.ash, bg = c.black2 } },
+			local starless = {
+				normal = {
+					a = { fg = p.bg0, bg = p.cobalt, gui = "bold" },
+					b = { fg = p.fg, bg = p.bg2 },
+					c = { fg = p.dim, bg = p.bg1 },
+				},
+				insert = { a = { fg = p.bg0, bg = p.sage, gui = "bold" } },
+				visual = { a = { fg = p.bg0, bg = p.lavender, gui = "bold" } },
+				replace = { a = { fg = p.bg0, bg = p.rose, gui = "bold" } },
+				command = { a = { fg = p.bg0, bg = p.amber, gui = "bold" } },
+				terminal = { a = { fg = p.bg0, bg = p.ice, gui = "bold" } },
 				inactive = {
-					a = { fg = c.black6, bg = c.black2, gui = "bold" },
-					b = { fg = c.black6, bg = c.black2 },
-					c = { fg = c.black6, bg = c.black2 },
+					a = { fg = p.muted, bg = p.bg1 },
+					b = { fg = p.muted, bg = p.bg1 },
+					c = { fg = p.muted, bg = p.bg1 },
 				},
 			}
 
-			local mode_map = {
-				n = "NORMAL", i = "INSERT", v = "VISUAL", V = "V·LINE",
-				["\22"] = "V·BLOCK", c = "COMMAND", t = "TERM", R = "REPLACE",
-				r = "PROMPT", ["!"] = "SHELL",
-			}
-
-			return {
+			require("lualine").setup({
 				options = {
-					theme = theme,
+					theme = starless,
 					globalstatus = true,
 					component_separators = { left = "", right = "" },
 					section_separators = { left = "", right = "" },
-					disabled_filetypes = {
-						statusline = { "NvimTree", "netrw", "toggleterm", "Trouble", "lazy", "mason", "help" },
-						winbar = {},
-					},
-					always_show_tabline = false,
+					disabled_filetypes = { statusline = { "dashboard", "alpha", "starter" } },
 				},
 				sections = {
-					lualine_a = {
-						{
-							function()
-								if vim.bo.filetype == "toggleterm" then
-									return "♥ TERM"
-								end
-								return "♥ " .. (mode_map[vim.fn.mode()] or vim.fn.mode():upper())
-							end,
-							padding = { left = 1, right = 1 },
-						},
-					},
+					lualine_a = { "mode" },
 					lualine_b = {
-						{ "branch", icon = "", color = { fg = c.gold } },
-						{ "diff", symbols = { added = "+", modified = "~", removed = "-" }, color = { fg = c.ash }, padding = { left = 1 } },
-						{
-							"diagnostics",
-							sources = { "nvim_lsp", "nvim_diagnostic" },
-							sections = { "error", "warn", "info", "hint" },
-							symbols = { error = "", warn = "", info = "", hint = "" },
-							update_in_insert = false,
-							always_visible = false,
-							color = { fg = c.ash },
-							padding = { left = 1 },
-						},
+						{ "branch", icon = "" },
+						{ "diff", symbols = { added = " ", modified = " ", removed = " " } },
 					},
-					lualine_c = {
-						{ "filename", path = 0, shorting_target = 40, symbols = { modified = " ●" }, color = { fg = c.gray } },
-					},
+					lualine_c = { { "filename", path = 1, symbols = { modified = " ●", readonly = "  ", unnamed = "[scratch]" } } },
 					lualine_x = {
-						{ "lsp_progress", color = { fg = c.ash }, separator = "  " },
-						{ "filetype", colored = true, icon_only = true, separator = " " },
+						{ "diagnostics", symbols = { error = " ", warn = " ", info = " ", hint = " " } },
+						{ "filetype", icon_only = false },
+						"encoding",
+						"fileformat",
 					},
-					lualine_y = {
-						{ "location", padding = { left = 1 }, color = { fg = c.gray, gui = "bold" } },
-					},
-					lualine_z = {},
+					lualine_y = { "progress" },
+					lualine_z = { "location" },
 				},
 				inactive_sections = {
-					lualine_a = { "filename" },
-					lualine_b = {},
-					lualine_c = {},
-					lualine_x = {},
-					lualine_y = {},
-					lualine_z = {},
+					lualine_c = { { "filename", path = 1 } },
+					lualine_x = { "location" },
 				},
-				winbar = {},
-				inactive_winbar = {},
-				extensions = {},
-			}
+				extensions = { "nvim-tree", "trouble", "quickfix", "lazy", "mason" },
+			})
 		end,
 	},
 }

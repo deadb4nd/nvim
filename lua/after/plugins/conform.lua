@@ -2,6 +2,11 @@ return {
 	{
 		"stevearc/conform.nvim",
 		event = { "BufWritePre" },
+		-- registered here (rather than only in remaps.lua) so the module is
+		-- reachable from the <leader>cf keymap without an explicit lazy spec
+		keys = {
+			{ "<leader>cf", mode = "n", desc = "Format: current buffer" },
+		},
 		opts = {
 			notify_on_error = false,
 			formatters_by_ft = {

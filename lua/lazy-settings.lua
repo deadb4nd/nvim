@@ -25,27 +25,29 @@ require("lazy").setup({
 	-- ── UI ────────────────────────────────────────────────────────────────
 	ui = {
 		border      = "rounded",
-		title       = "Plugins",
+		title       = " Plugins",
 		title_pos   = "center",
 		size        = { width = 0.85, height = 0.85 },
 		pills       = true,
-		icons       = {
+		-- Real nerd-font glyphs. These were all set to a bare "  " before,
+		-- which is why :Lazy looked like an unstyled list of names.
+		icons = {
 			cmd        = "  ",
-			config     = "  ",
-			event      = "  ",
-			ft         = "  ",
-			init       = "  ",
-			import     = "  ",
-			keys       = "  ",
-			lazy       = "  ",
-			loaded     = "  ",
-			not_loaded = "  ",
-			plugin     = "  ",
-			runtime    = "  ",
-			require    = "  ",
-			source     = "  ",
-			start      = "  ",
-			task       = "  ",
+			config     = " ",
+			event      = " ",
+			ft         = " ",
+			init       = " ",
+			import     = " ",
+			keys       = " ",
+			lazy       = " ",
+			loaded     = " ",
+			not_loaded = " ",
+			plugin     = " ",
+			runtime    = " ",
+			require    = " ",
+			source     = " ",
+			start      = " ",
+			task       = " ",
 			list       = { "●", "➜", "★", "‒" },
 		},
 		custom_keys = {},
@@ -55,13 +57,34 @@ require("lazy").setup({
 		cache = { enabled = true },
 		reset_packpath = true,
 		rtp = {
+			-- Only the genuinely dead weight goes in here.
+			--
+			-- `syntax`, `ftplugin`, `matchit`, `spellfile_plugin` and `tar`
+			-- were all disabled before. That is not free: treesitter.lua
+			-- deliberately falls back to legacy :syntax highlighting for
+			-- filetypes with no installed parser, and with `syntax` off there
+			-- was nothing to fall back to — those buffers rendered unstyled.
+			-- Disabling `ftplugin` also cost every filetype its own options,
+			-- and `matchit` took `%`/`%d` jumping with it, which matters a
+			-- lot when you live in HTML/Jinja templates.
 			disabled_plugins = {
-				"2html_plugin", "bugreport", "compiler", "ftplugin",
-				"getscript", "getscriptPlugin", "gzip", "logipat",
-				"matchit", "matchparen", "optwin", "rplugin", "rrhelper",
-				"spellfile_plugin", "synmenu", "syntax", "tar", "tarPlugin",
-				"tohtml", "tutor", "vimball", "vimballPlugin", "zip", "zipPlugin",
-				-- "netrwPlugin", "netrwSettings", "netrwFileHandlers",
+				"2html_plugin",
+				"bugreport",
+				"compiler",
+				"getscript",
+				"getscriptPlugin",
+				"gzip",
+				"logipat",
+				"optwin",
+				"rplugin",
+				"rrhelper",
+				"synmenu",
+				"tohtml",
+				"tutor",
+				"vimball",
+				"vimballPlugin",
+				"zip",
+				"zipPlugin",
 			},
 		},
 	},
