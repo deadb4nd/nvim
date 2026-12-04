@@ -9,7 +9,38 @@ vim.opt.tabstop = 4
 vim.opt.softtabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
-vim.opt.smartindent = true
+-- Prefer treesitter/ftplugin indentation; smartindent can misbehave in Elixir.
+vim.opt.smartindent = false
+vim.opt.cindent = false
+
+-- Per-language indentation (Elixir convention is 2 spaces; Go uses tabs by gofmt)
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "elixir", "eelixir", "heex", "surface" },
+	callback = function()
+		vim.opt_local.tabstop = 2
+		vim.opt_local.softtabstop = 2
+		vim.opt_local.shiftwidth = 2
+		vim.opt_local.expandtab = true
+	end,
+})
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "lua", "python", "json", "yaml", "markdown" },
+	callback = function()
+		vim.opt_local.tabstop = 2
+		vim.opt_local.softtabstop = 2
+		vim.opt_local.shiftwidth = 2
+		vim.opt_local.expandtab = true
+	end,
+})
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "go", "gomod", "gowork" },
+	callback = function()
+		vim.opt_local.tabstop = 4
+		vim.opt_local.softtabstop = 4
+		vim.opt_local.shiftwidth = 4
+		vim.opt_local.expandtab = false
+	end,
+})
 vim.opt.wrap = false
 vim.opt.swapfile = false
 vim.opt.backup = false
@@ -97,7 +128,8 @@ vim.opt.inccommand    = "nosplit" -- live preview of :s/.../.../ without resizin
 vim.opt.joinspaces    = false -- J joins with a single space, not two
 vim.opt.virtualedit   = "block" -- move vertically in visual-block mode beyond line ends
 vim.opt.list          = true
-vim.opt.listchars     = { tab = "» ", trail = "·", nbsp = "␣" }
+-- Avoid showing visual indentation guides via listchars; use ibl instead.
+vim.opt.listchars     = { tab = "  ", trail = "·", nbsp = "␣" }
 vim.opt.clipboard     = "unnamedplus"
 vim.opt.timeoutlen    = 300 -- faster leader chords (queues are fine without lag)
 vim.opt.ttimeoutlen   = 50 -- terminal mode escape, snappy

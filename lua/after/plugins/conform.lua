@@ -1,49 +1,58 @@
 return {
 	{
 		"stevearc/conform.nvim",
-		event = { "BufWritePre" },
-		-- registered here (rather than only in remaps.lua) so the module is
-		-- reachable from the <leader>cf keymap without an explicit lazy spec
+		event = { "BufWritePre", "BufNewFile", "BufReadPre" },
+		cmd = { "ConformInfo" },
 		keys = {
-			{ "<leader>cf", mode = "n", desc = "Format: current buffer" },
+			{ "<leader>cf", mode = { "n", "x" }, desc = "Format: current buffer/selection" },
 		},
-		opts = {
-			notify_on_error = false,
-			formatters_by_ft = {
-				cpp = { "clang_format" },
-				c = { "clang_format" },
-				go = { "gofumpt", "goimports" },
-				python = { "isort", "ruff" },
-				lua = { "stylua" },
-				ocaml = { "ocamlformat" },
-				htmldjango = { "djlint" },
-				css = { "prettier" },
-				javascript = { "prettier" },
-				typescript = { "prettier" },
-				typescriptreact = { "prettier" },
-				javascriptreact = { "prettier" },
-				json = { "prettier" },
-				jsonc = { "prettier" },
-				html = { "prettier" },
-				scss = { "prettier" },
-				less = { "prettier" },
-				markdown = { "prettier" },
-				yaml = { "prettier" },
-			},
-			formatters = {
-				clang_format = {
-					prepend_args = {
-						"--style={BasedOnStyle: llvm, IndentWidth: 4, TabWidth: 4, UseTab: Never}",
+		opts = function()
+			local util = require("conform.util")
+			return {
+				notify_on_error = true,
+				default_format_opts = {
+					lsp_format = "fallback",
+				},
+				formatters_by_ft = {
+					-- Elixir
+					elixir = { "mix" },
+					eelixir = { "mix" },
+					heex = { "mix" },
+					surface = { "mix" },
+					-- Go
+					go = { "goimports", "gofumpt" },
+					gomod = { "gofumpt" },
+					gowork = { "gofumpt" },
+					-- Python
+					python = { "ruff_organize_imports", "ruff_format" },
+					-- Lua
+					lua = { "stylua" },
+					-- Config/docs you likely still touch
+					json = { "prettier" },
+					jsonc = { "prettier" },
+					yaml = { "prettier" },
+					markdown = { "prettier" },
+				},
+				formatters = {
+					mix = {
+						-- Prefer mix project root; fall back to file dir for standalone scripts.
+						cwd = util.root_file({ "mix.exs", ".formatter.exs" }),
 					},
 				},
-			},
-			format_on_save = function(bufnr)
-				local no_lsp_fallback = { c = true, cpp = true }
-				return {
-					timeout_ms = 2000,
-					lsp_fallback = not no_lsp_fallback[vim.bo[bufnr].filetype],
-				}
-			end,
-		},
+				format_on_save = function(bufnr)
+					-- Disable for very large buffers to avoid save hangs.
+					local name = vim.api.nvim_buf_get_name(bufnr)
+					local ok, stat = pcall(vim.uv.fs_stat, name)
+					if ok and stat and stat.size and stat.size > 512 * 1024 then
+						return
+					end
+					return {
+						timeout_ms = 3000,
+						lsp_format = "fallback",
+						quiet = false,
+					}
+				end,
+			}
+		end,
 	},
 }

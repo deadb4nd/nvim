@@ -81,13 +81,8 @@ return {
 		event = "BufReadPost",
 		main = "ibl",
 		opts = {
-			indent = { char = "│", tab_char = { "│" } },
-			scope = {
-				enabled = true,
-				show_start = true,
-				show_end = false,
-				highlight = { "IblScope" }, -- faint emphasis on the current block (see colors.lua)
-			},
+			indent = { char = "│", tab_char = "│" },
+			scope = { enabled = false },
 			exclude = {
 				filetypes = {
 					"help", "lazy", "mason", "Trouble", "NvimTree",
@@ -97,44 +92,5 @@ return {
 		},
 	},
 
-	{
-		"windwp/nvim-ts-autotag",
-		event = "InsertEnter",
-		opts = {},
-	},
-
 	{ "stevearc/oil.nvim", cmd = { "Oil" } },
-
-	{
-		"3rd/image.nvim",
-		build = false, -- skip the luarocks build step, see plugin README
-		ft = { "markdown", "vimwiki" },
-		opts = {
-			backend = "kitty",
-			processor = "magick_cli",
-			integrations = {
-				markdown = {
-					enabled = true,
-					only_render_image_at_cursor = false,
-					floating_windows = false,
-					filetypes = { "markdown", "vimwiki" },
-				},
-			},
-			max_width_window_percentage = 80,
-			max_height_window_percentage = 60,
-		},
-	},
-
-	-- ---------- Full file previewer (images, fonts, certs, sqlite) ----------
-	-- Goes further than image.nvim: previews fonts, zip/tar contents,
-	-- x509 certs, sqlite schemas — all inline via the same protocol.
-	{
-		"adriancmiranda/glimpse.nvim",
-		ft = { "oil", "neo-tree" },
-		opts = {
-			strategy = "auto", -- auto-detects Ghostty's kitty-protocol support
-			pane_position = "right",
-			pane_size = 40,
-		},
-	},
 }

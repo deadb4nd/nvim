@@ -16,7 +16,12 @@ end
 local function clear_bold()
 	for name, h in pairs(vim.api.nvim_get_hl(0, {})) do
 		if type(h) == "table" and h.bold and not h.link then
-			vim.api.nvim_set_hl(0, name, { bold = false })
+			-- Keep CMP selection readable; this module previously stripped all bold.
+			local keep = name == "PmenuSel" or name == "CmpSel" or name:match("^Cmp.*Selected$")
+			if not keep then
+				h.bold = false
+				vim.api.nvim_set_hl(0, name, h)
+			end
 		end
 	end
 end

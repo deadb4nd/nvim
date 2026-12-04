@@ -61,18 +61,12 @@ return {
 			"hrsh7th/cmp-buffer",
 			"hrsh7th/cmp-path",
 			"hrsh7th/cmp-cmdline",
-			"hrsh7th/cmp-nvim-lsp-signature-help",
 			"windwp/nvim-autopairs",
-			"rafamadriz/friendly-snippets",
-			"onsails/lspkind.nvim",
 		},
 		config = function()
 			local cmp = require("cmp")
 			local types = require("cmp.types")
 			local luasnip = require("luasnip")
-			local lspkind = require("lspkind")
-
-			require("luasnip.loaders.from_vscode").lazy_load()
 
 			-- ── Snippets ──────────────────────────────────────────────────
 			local ls = require("luasnip")
@@ -219,115 +213,47 @@ return {
 				),
 			})
 
-			-- Rust
-			ls.add_snippets("rust", {
-				_s("main", fmt("fn main() {{\n    {}\n}}", { i(0) })),
-				_s("fn", fmt("fn {}({}) -> {} {{\n    {}\n}}", { i(1, "name"), i(2), i(3, "()"), i(0) })),
-				_s("pfn", fmt("pub fn {}({}) -> {} {{\n    {}\n}}", { i(1, "name"), i(2), i(3, "()"), i(0) })),
-				_s("struct", fmt("struct {} {{\n    {}: {},\n}}", { i(1, "Name"), i(2, "field"), i(3, "String") })),
-				_s("enum", fmt("enum {} {{\n    {},\n}}", { i(1, "Name"), i(2, "Variant") })),
-				_s("impl", fmt("impl {} {{\n    {}\n}}", { i(1, "Type"), i(0) })),
-				_s(
-					"trait",
-					fmt(
-						"trait {} {{\n    fn {}(&self{}) -> {};\n}}",
-						{ i(1, "Trait"), i(2, "method"), i(3), i(4, "()") }
-					)
-				),
-				_s(
-					"match",
-					fmt("match {} {{\n    {} => {{}},\n    _ => {{}},\n}}", { i(1, "value"), i(2, "pattern") })
-				),
-				_s("ifl", fmt("if let {} = {} {{\n    {}\n}}", { i(1, "Some(x)"), i(2, "value"), i(0) })),
-				_s(
-					"res",
-					fmt(
-						"match {} {{\n    Ok({}) => {{}},\n    Err({}) => {{}},\n}}",
-						{ i(1, "result"), i(2, "val"), i(3, "err") }
-					)
-				),
-				_s("test", fmt("#[test]\nfn {}() {{\n    {}\n}}", { i(1, "test_name"), i(0) })),
-				_s("mod", fmt("mod {} {{\n    {}\n}}", { i(1, "module"), i(0) })),
-				_s(
-					"derive",
-					fmt("#[derive({})]", {
-						c(1, {
-							t("Debug, Clone"),
-							t("Debug, Clone, PartialEq"),
-							t("Debug, Clone, Serialize, Deserialize"),
-							t("Debug, Clone, Copy"),
-						}),
-					})
-				),
-				_s(
-					"afn",
-					fmt("async fn {}({}) -> {} {{\n    {}\n}}", { i(1, "name"), i(2), i(3, "Result<()>"), i(0) })
-				),
-				_s("spawn", fmt("tokio::spawn(async move {{\n    {}\n}});", { i(0) })),
-				_s(
-					"macro",
-					fmt(
-						"macro_rules! {} {{\n    ({}) => {{\n        {}\n    }};\n}}",
-						{ i(1, "macro_name"), i(2, "$var:expr"), i(0) }
-					)
-				),
+			-- Elixir
+			ls.add_snippets("elixir", {
+				_s("defm", fmt("defmodule {} do\n  @moduledoc \"\"\"\n  {}\n  \"\"\"\n\n  {}\nend", { i(1, "Module"), i(2, "Docs"), i(0) })),
+				_s("def", fmt("def {}({}) do\n  {}\nend", { i(1, "name"), i(2), i(0) })),
+				_s("defp", fmt("defp {}({}) do\n  {}\nend", { i(1, "name"), i(2), i(0) })),
+				_s("fn", fmt("fn {} -> {} end", { i(1, "x"), i(0) })),
+				_s("case", fmt("case {} do\n  {} ->\n    {}\n\n  _ ->\n    {}\nend", { i(1, "value"), i(2, "pattern"), i(3), i(0) })),
+				_s("cond", fmt("cond do\n  {} ->\n    {}\n\n  true ->\n    {}\nend", { i(1, "cond"), i(2), i(0) })),
+				_s("with", fmt("with {} <- {} do\n  {}\nelse\n  {} ->\n    {}\nend", { i(1, "{:ok, x}"), i(2, "expr"), i(3), i(4, "_err"), i(0) })),
+				_s("pipe", fmt("{}\n|> {}", { i(1, "value"), i(0) })),
+				_s("ioi", fmt('IO.inspect({}, label: "{}")', { i(1, "value"), i(2, "dbg") })),
+				_s("test", fmt('test "{}" do\n  {}\nend', { i(1, "description"), i(0) })),
+				_s("desc", fmt('describe "{}" do\n  {}\nend', { i(1, "description"), i(0) })),
+				_s("ok", fmt("{{:ok, {}}}", { i(0, "result") })),
+				_s("err", fmt("{{:error, {}}}", { i(0, "reason") })),
+				_s("gs", fmt("defmodule {} do\n  use GenServer\n\n  def start_link(init_arg) do\n    GenServer.start_link(__MODULE__, init_arg, name: __MODULE__)\n  end\n\n  @impl true\n  def init(state) do\n    {{:ok, state}}\n  end\n\n  @impl true\n  def handle_call({}, _from, state) do\n    {{:reply, {}, state}}\n  end\n\n  @impl true\n  def handle_cast({}, state) do\n    {{:noreply, state}}\n  end\nend", { i(1, "MyServer"), i(2, ":get"), i(3, "state"), i(4, ":msg") })),
 			})
+			-- also apply to heex/eelixir where useful
+			ls.add_snippets("heex", ls.get_snippets("elixir") or {})
+			ls.add_snippets("eelixir", ls.get_snippets("elixir") or {})
 
-			-- C
+			-- C / C++
 			ls.add_snippets("c", {
 				_s("main", fmt("int main(int argc, char *argv[]) {{\n    {}\n    return 0;\n}}", { i(0) })),
-				_s("fn", fmt("{} {}({}) {{\n    {}\n}}", { i(1, "void"), i(2, "function"), i(3), i(0) })),
-				_s("sfn", fmt("static {} {}({}) {{\n    {}\n}}", { i(1, "void"), i(2, "function"), i(3), i(0) })),
-				_s("struct", fmt("typedef struct {{\n    {};\n}} {};", { i(1, "int field"), i(2, "struct_name") })),
-				_s(
-					"guard",
-					fmt("#ifndef {}_H\n#define {}_H\n{}\n#endif // {}_H", {
-						f(function(args)
-							return args[1][1]:upper()
-						end, { 1 }),
-						f(function(args)
-							return args[1][1]:upper()
-						end, { 1 }),
-						i(0),
-						f(function(args)
-							return args[1][1]:upper()
-						end, { 1 }),
-					})
-				),
-				_s(
-					"for",
-					fmt(
-						"for (int {} = 0; {} < {}; {}++) {{\n    {}\n}}",
-						{ i(1, "i"), rep(1), i(2, "n"), rep(1), i(0) }
-					)
-				),
-				_s("while", fmt("while ({}) {{\n    {}\n}}", { i(1, "condition"), i(0) })),
-				_s(
-					"switch",
-					fmt(
-						"switch ({}) {{\n    case {}:\n        {}\n        break;\n    default:\n        {}\n        break;\n}}",
-						{ i(1, "var"), i(2, "value"), i(3), i(0) }
-					)
-				),
-				_s(
-					"malloc",
-					fmt(
-						"{} *{} = ({} *)malloc(sizeof({}) * {});\nif ({} == NULL) {{\n    {}\n}}",
-						{ i(1, "type"), i(2, "ptr"), rep(1), rep(1), i(3, "n"), rep(2), i(0, "return NULL;") }
-					)
-				),
-				_s(
-					"fopen",
-					fmt('FILE *{} = fopen("{}", "{}");\nif ({} == NULL) {{\n    {}\n}}', {
-						i(1, "fp"),
-						i(2, "filename"),
-						c(3, { t("r"), t("w"), t("a"), t("rb"), t("wb") }),
-						rep(1),
-						i(0, "return 1;"),
-					})
-				),
-				_s("debug", fmt('printf("DEBUG [%s:%d]: {}\\n", __FILE__, __LINE__{});', { i(1, "%s"), i(2) })),
-				_s("enum", fmt("typedef enum {{\n    {},\n}} {};", { i(1, "VALUE1"), i(2, "enum_name") })),
+				_s("fn", fmt("{} {}({}) {{\n    {}\n}}", { i(1, "void"), i(2, "func"), i(3), i(0) })),
+				_s("sfn", fmt("static {} {}({}) {{\n    {}\n}}", { i(1, "void"), i(2, "func"), i(3), i(0) })),
+				_s("struct", fmt("typedef struct {{\n    {};\n}} {};", { i(1, "int field;"), i(2, "Name") })),
+				_s("guard", fmt("#ifndef {}_H\n#define {}_H\n\n{}\n\n#endif", { rep(1), rep(1), i(0) })),
+				_s("for", fmt("for (int {} = 0; {} < {}; ++{}) {{\n    {}\n}}", { i(1, "i"), rep(1), i(2, "n"), rep(1), i(0) })),
+				_s("while", fmt("while ({}) {{\n    {}\n}}", { i(1, "cond"), i(0) })),
+				_s("switch", fmt("switch ({}) {{\ncase {}:\n    {}\n    break;\ndefault:\n    break;\n}}", { i(1, "x"), i(2, "0"), i(0) })),
+				_s("printf", fmt('printf("{}\\n"{});', { i(1, "%s"), i(0) })),
+				_s("malloc", fmt("{} *{} = malloc(sizeof({}) * {});\nif (!{}) {{\n    {}\n}}", { i(1, "T"), i(2, "p"), rep(1), i(3, "n"), rep(2), i(0, "return NULL;") })),
+			})
+			ls.add_snippets("cpp", {
+				_s("main", fmt("int main() {{\n    {}\n    return 0;\n}}", { i(0) })),
+				_s("class", fmt("class {} {{\npublic:\n    {}({});\n    ~{}();\n\nprivate:\n    {};\n}};", { i(1, "Name"), rep(1), i(2), rep(1), i(0) })),
+				_s("cout", fmt('std::cout << {} << "\\n";', { i(0) })),
+				_s("fori", fmt("for (int {} = 0; {} < {}; ++{}) {{\n    {}\n}}", { i(1, "i"), rep(1), i(2, "n"), rep(1), i(0) })),
+				_s("fore", fmt("for (const auto& {} : {}) {{\n    {}\n}}", { i(1, "x"), i(2, "range"), i(0) })),
+				_s("try", fmt("try {{\n    {}\n}} catch (const std::exception& e) {{\n    {}\n}}", { i(1), i(0) })),
 			})
 
 			-- ── Autopairs ─────────────────────────────────────────────────
@@ -350,17 +276,31 @@ return {
 			})
 
 			local function set_cmp_hl()
-				vim.api.nvim_set_hl(0, "CmpPmenu", { link = "NormalFloat" })
-				vim.api.nvim_set_hl(0, "CmpPmenuBorder", { link = "FloatBorder" })
-				vim.api.nvim_set_hl(0, "CmpSel", { link = "PmenuSel" })
-				vim.api.nvim_set_hl(0, "CmpSelBorder", { link = "FloatBorder" })
-				vim.api.nvim_set_hl(0, "CmpBorder", { link = "FloatBorder" })
-				vim.api.nvim_set_hl(0, "CmpDoc", { link = "NormalFloat" })
-				vim.api.nvim_set_hl(0, "CmpDocBorder", { link = "FloatBorder" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#EAF0FA" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#64B5FF", bold = false })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#64B5FF", bold = false })
-				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#6C7A92" })
+				-- Strong, explicit selection highlight. Set both PmenuSel and CmpSel;
+				-- nvim-cmp maps CursorLine->CmpSel in its menu window.
+				local sel = { bg = "#89b4fa", fg = "#1e1e2e", bold = true }
+				vim.api.nvim_set_hl(0, "PmenuSel", sel)
+				vim.api.nvim_set_hl(0, "CmpSel", sel)
+				vim.api.nvim_set_hl(0, "Pmenu", { bg = "#1e1e2e", fg = "#cdd6f4" })
+				vim.api.nvim_set_hl(0, "CmpPmenu", { bg = "#1e1e2e", fg = "#cdd6f4" })
+				vim.api.nvim_set_hl(0, "CmpPmenuBorder", { fg = "#89b4fa", bg = "#1e1e2e" })
+				vim.api.nvim_set_hl(0, "CmpSelBorder", { fg = "#89b4fa", bg = "#1e1e2e" })
+				vim.api.nvim_set_hl(0, "CmpBorder", { fg = "#89b4fa", bg = "#1e1e2e" })
+				vim.api.nvim_set_hl(0, "CmpDoc", { bg = "#1e1e2e", fg = "#cdd6f4" })
+				vim.api.nvim_set_hl(0, "CmpDocBorder", { fg = "#89b4fa", bg = "#1e1e2e" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#cdd6f4", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#89b4fa", bold = true, bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#89b4fa", bold = true, bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#6c7086", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrDeprecated", { fg = "#6c7086", strikethrough = true, bg = "NONE" })
+				-- Selected-row variants (used by some cmp formatters/themes).
+				local sel_fg = { fg = "#1e1e2e", bold = true, bg = "NONE" }
+				local sel_match = { fg = "#1e1e2e", bold = true, bg = "NONE" }
+				vim.api.nvim_set_hl(0, "CmpItemAbbrSelected", sel_fg)
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchSelected", sel_match)
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzySelected", sel_match)
+				vim.api.nvim_set_hl(0, "CmpItemMenuSelected", { fg = "#313244", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemKindSelected", sel_fg)
 
 				local kind_colors = {
 					-- Starless: cobalt=keywords, amber=functions, ice=types,
@@ -392,15 +332,50 @@ return {
 					TypeParameter = "#79D7E3",
 				}
 				for kind, color in pairs(kind_colors) do
-					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind, { fg = color })
+					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind, { fg = color, bg = "NONE" })
+					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind .. "Selected", { fg = "#1e1e2e", bold = true, bg = "NONE" })
 				end
 			end
 			set_cmp_hl()
 			vim.api.nvim_create_autocmd("ColorScheme", { pattern = "*", callback = set_cmp_hl })
+			-- Re-apply after startup; some plugins/themes reset highlights late.
+			vim.api.nvim_create_autocmd("User", { pattern = "VeryLazy", callback = set_cmp_hl })
+			vim.defer_fn(set_cmp_hl, 100)
 
 			-- ── CMP setup ─────────────────────────────────────────────────
+			local function is_big_buffer(bufnr)
+				local ok, name = pcall(vim.api.nvim_buf_get_name, bufnr)
+				if not ok or name == "" then
+					return false
+				end
+				local ok_stat, stat = pcall(vim.uv.fs_stat, name)
+				return ok_stat and stat and stat.size and stat.size > 200 * 1024
+			end
+
 			cmp.setup({
-				completion = { completeopt = "menu,menuone,noinsert" },
+				enabled = function()
+					if vim.api.nvim_get_mode().mode == "c" then
+						return true
+					end
+					local bufnr = vim.api.nvim_get_current_buf()
+					if vim.bo[bufnr].buftype == "prompt" then
+						return false
+					end
+					if is_big_buffer(bufnr) then
+						return false
+					end
+					return true
+				end,
+				performance = {
+					debounce = 80,
+					throttle = 40,
+					fetching_timeout = 150,
+					max_view_entries = 30,
+					async_budget = 1,
+				},
+				-- Don't auto-resolve docs while scrolling completion items; this is a common cause of lag.
+				view = { docs = { auto_open = false } },
+				completion = { completeopt = "menu,menuone,noselect" },
 				snippet = {
 					expand = function(args)
 						luasnip.lsp_expand(args.body)
@@ -412,13 +387,13 @@ return {
 						scrollbar = true,
 						col_offset = -3,
 						side_padding = 1,
-						winhighlight = "Normal:CmpPmenu,FloatBorder:CmpPmenuBorder,CursorLine:CmpSel,Search:None",
+						winhighlight = "Normal:CmpPmenu,FloatBorder:CmpPmenuBorder,CursorLine:CmpSel,Search:None,PmenuSel:CmpSel",
 						win_options = { winblend = 0 },
 					},
 					documentation = {
 						border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
-						max_width = 80,
-						max_height = 20,
+						max_width = 72,
+						max_height = 14,
 						scrollbar = true,
 						winhighlight = "Normal:CmpDoc,FloatBorder:CmpDocBorder",
 						win_options = { winblend = 0 },
@@ -426,28 +401,21 @@ return {
 				},
 				formatting = {
 					fields = { "kind", "abbr", "menu" },
-					format = lspkind.cmp_format({
-						mode = "symbol_text",
-						maxwidth = { abbr = 44, menu = 16 },
-						ellipsis_char = "…",
-						menu = {
-							nvim_lsp = " lsp",
-							nvim_lsp_signature_help = " sig",
-							luasnip = "󰃐 snip",
-							buffer = "󰈙 buf",
-							path = " path",
-							cmdline = " cmd",
-						},
-						before = function(_, item)
-							local detail = item.detail
-							if detail and detail ~= "" then
-								detail = vim.fn.strcharpart(detail, 0, 22)
-								item.abbr = item.abbr .. "  " .. detail
-								item.detail = nil
-							end
-							return item
-						end,
-					}),
+					format = function(entry, item)
+						local menu = {
+							nvim_lsp = "lsp",
+							luasnip = "snip",
+							buffer = "buf",
+							path = "path",
+							cmdline = "cmd",
+						}
+						item.menu = menu[entry.source.name] or entry.source.name
+						local abbr = item.abbr or ""
+						if #abbr > 44 then
+							item.abbr = abbr:sub(1, 43) .. "…"
+						end
+						return item
+					end,
 				},
 				mapping = cmp.mapping.preset.insert({
 					["<C-n>"] = cmp.mapping.select_next_item(),
@@ -457,16 +425,55 @@ return {
 					["<C-Space>"] = cmp.mapping.complete(),
 					["<C-e>"] = cmp.mapping.abort(),
 					["<C-y>"] = cmp.mapping.confirm({ select = true }),
+					-- Manually open docs only when needed, to avoid scroll lag.
+					["<C-g>"] = function()
+						if cmp.visible_docs() then
+							cmp.close_docs()
+						else
+							cmp.open_docs()
+						end
+					end,
 				}),
 				sources = cmp.config.sources({
-					{ name = "nvim_lsp",                priority = 1000 },
-					{ name = "luasnip",                 priority = 750 },
-					{ name = "nvim_lsp_signature_help", priority = 500 },
-					{ name = "path",                    priority = 250 },
-					{ name = "buffer",                  priority = 250, keyword_length = 3 },
+					{
+						name = "nvim_lsp",
+						priority = 1000,
+						max_item_count = 25,
+						entry_filter = function(entry)
+							return require("cmp.types").lsp.CompletionItemKind[entry:get_kind()] ~= "Text"
+						end,
+					},
+					{ name = "luasnip", priority = 750, max_item_count = 15 },
+					{ name = "path", priority = 250, max_item_count = 15 },
+				}, {
+					{
+						name = "buffer",
+						priority = 200,
+						keyword_length = 4,
+						max_item_count = 10,
+						option = {
+							-- Avoid indexing huge/hidden buffers; this is a common cause of lag.
+							get_bufnrs = function()
+								local bufs = {}
+								for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+									if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "" then
+										local name = vim.api.nvim_buf_get_name(buf)
+										local ok, stat = pcall(vim.uv.fs_stat, name)
+										if not ok or not stat or (stat.size or 0) < 200 * 1024 then
+											table.insert(bufs, buf)
+										end
+									end
+								end
+								return bufs
+							end,
+							indexing_interval = 200,
+							indexing_batch_size = 200,
+							max_indexed_line_length = 1024,
+						},
+					},
 				}),
 				experimental = {
-					ghost_text = { hl_group = "Comment" },
+					ghost_text = false,
 				},
 			})
 
@@ -658,67 +665,18 @@ return {
 						bashIde = { highlightParsingErrors = true, addSemicolons = true },
 					},
 				},
-				kotlin_language_server = {
-					filetypes = { "kotlin" },
-					root_dir = require("lspconfig.util").root_pattern(
-						"settings.gradle.kts",
-						"build.gradle.kts",
-						".git"
-					),
-				},
-				-- ocamllsp = {
-				-- 	filetypes = { "ocaml", "reason" },
-				-- 	-- nvim 0.12: as a function, `cmd` must return an RPC client,
-				-- 	-- NOT an argv list. Resolve the binary up-front instead.
-				-- 	cmd = (function()
-				-- 		if vim.fn.executable("ocamllsp") == 1 then
-				-- 			return { "ocamllsp" }
-				-- 		end
-				-- 		local opam_lsp = vim.fn.expand("~/.opam/default/bin/ocamllsp")
-				-- 		if vim.fn.executable(opam_lsp) == 1 then
-				-- 			return { opam_lsp }
-				-- 		end
-				-- 		return {}
-				-- 	end)(),
-				-- 	-- ocamllsp spawns `ocamlformat-rpc`/`ocamlformat` (for hover types)
-				-- 	-- from ITS env. Ensure the opam switch bin is on the server PATH
-				-- 	-- even when nvim was launched without the opam env sourced.
-				-- 	cmd_env = {
-				-- 		PATH = (function()
-				-- 			local opam_bin = vim.fn.expand("~/.opam/default/bin")
-				-- 			local cur = vim.env.PATH or ""
-				-- 			if vim.fn.glob(opam_bin .. "/ocamlformat-rpc") ~= "" and not cur:find(opam_bin, 1, true) then
-				-- 				return opam_bin .. ":" .. cur
-				-- 			end
-				-- 			return cur
-				-- 		end)(),
-				-- 	},
-				-- 	settings = {
-				-- 		codelens = { enable = true },
-				-- 		inlayHints = { enable = true },
-				-- 		extendedHover = { enable = true },
-				-- 		duneDiagnostics = { enable = true },
-				-- 		syntaxDocumentation = { enable = true },
-				-- 	},
-				-- 	on_attach = function(client, bufnr)
-				-- 		if client.server_capabilities.inlayHintProvider then
-				-- 			vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-				-- 		end
-				-- 	end,
-				-- },
 				gopls = {
 					settings = {
 						gopls = {
 							gofumpt = true,
-							codelenses = {
-								gc_details = false,
-								generate = true,
-								regenerate_cgo = true,
-								run_govulncheck = true,
-								test = true,
-								tidy = true,
-								upgrade_dependency = true,
-								vendor = true,
+							usePlaceholders = true,
+							completeUnimported = true,
+							staticcheck = true,
+							analyses = {
+								nilness = true,
+								unusedparams = true,
+								unusedwrite = true,
+								useany = true,
 							},
 							hints = {
 								assignVariableTypes = true,
@@ -729,37 +687,18 @@ return {
 								parameterNames = true,
 								rangeVariableTypes = true,
 							},
-							analyses = {
-								fieldalignment = true,
-								nilness = true,
-								unusedparams = true,
-								unusedwrite = true,
-								useany = true,
-							},
-							usePlaceholders = true,
-							completeUnimported = true,
-							staticcheck = true,
-							directoryFilters = { "-.git", "-.vscode", "-.idea", "-.vscode-test", "-node_modules" },
-							semanticTokens = true,
 						},
 					},
 				},
-				rust_analyzer = {
+				elixirls = {
+					cmd = { "elixir-ls" },
+					filetypes = { "elixir", "eelixir", "heex", "surface" },
 					settings = {
-						["rust-analyzer"] = {
-							cargo = { allFeatures = true, loadOutDirsFromCheck = true, runBuildScripts = true },
-							check = {
-								allTargets = true,
-								overrideCommand = { "cargo", "clippy", "--all-targets", "--message-format=json" },
-							},
-							procMacro = {
-								enable = true,
-								ignored = {
-									["async-trait"] = { "async_trait" },
-									["napi-derive"] = { "napi" },
-									["async-recursion"] = { "async_recursion" },
-								},
-							},
+						elixirLS = {
+							dialyzerEnabled = false,
+							fetchDeps = false,
+							enableTestLenses = false,
+							suggestSpecs = false,
 						},
 					},
 				},
@@ -768,70 +707,19 @@ return {
 						python = {
 							analysis = {
 								autoSearchPaths = true,
-								diagnosticMode = "workspace",
+								diagnosticMode = "openFilesOnly",
 								useLibraryCodeForTypes = true,
 								typeCheckingMode = "basic",
-								inlayHints = {
-									parameterNames = { enabled = "all" },
-									variableTypes = { enabled = true },
-									functionReturnTypes = { enabled = true },
-									genericTypes = { enabled = true },
-								},
 							},
 						},
 					},
 				},
 				ruff = {
 					filetypes = { "python" },
-					settings = {
-						ruff = {
-							lineLength = 100,
-							lint = {
-								select = {
-									"E", "F", "W", "I", "B", "UP", "C4",
-								},
-								ignore = { "E501" }, -- line length is a formatter concern
-							},
-							format = { quoteStyle = "double" },
-						},
-					},
-					-- ruff only does diagnostics + code actions; pyright is the typist.
 					on_attach = function(client, bufnr)
-						-- disable ruff's inlay hints (pyright does those better)
-						if client.server_capabilities.inlayHintProvider then
-							vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
-						end
+						-- Ruff handles linting/code actions; Pyright handles types/hover.
+						client.server_capabilities.hoverProvider = false
 					end,
-				},
-				clangd = {
-					cmd = {
-						"clangd",
-						"--background-index",
-						"--clang-tidy",
-						"--header-insertion=iwyu",
-						"--completion-style=detailed",
-						"--function-arg-placeholders=true",
-						"--fallback-style=llvm",
-						"--query-driver=/home/itz_4ura/.platformio/packages/toolchain-*/bin/*,/usr/lib/llvm-*/bin/*",
-						"--all-scopes-completion", -- complete symbols not yet imported/visible
-						"--pch-storage=memory", -- faster, avoids disk churn (uses more RAM)
-						"--header-insertion-decorators", -- shows • next to auto-inserted headers
-						"-j=4",        -- parallel indexing workers, tune to your cores
-					},
-					init_options = {
-						usePlaceholders = true,
-						completeUnimported = true,
-						clangdFileStatus = true,
-						semanticHighlighting = true,
-					},
-					capabilities = {
-						textDocument = {
-							completion = {
-								editsNearCursor = true,
-							},
-						},
-						offsetEncoding = { "utf-16" },
-					},
 				},
 				lua_ls = {
 					settings = {
@@ -844,82 +732,10 @@ return {
 							completion = { callSnippet = "Replace" },
 							telemetry = { enable = false },
 							diagnostics = { globals = { "vim" } },
-							hint = { enable = true, arrayIndex = "Disable", await = true, paramName = "Literal", paramType = true },
 						},
 					},
 				},
-				-- ══ Web dev (TS/JS, React, Tailwind, CSS, HTML, JSON) ─────────
-				vtsls = {
-					settings = {
-						vtsls = {
-							autoUseWorkspaceTsdk = true,
-						},
-						typescript = {
-							inlayHints = {
-								parameterNames = { enabled = "all" },
-								parameterTypes = { enabled = true },
-								variableTypes = { enabled = true },
-								propertyDeclarationTypes = { enabled = true },
-								functionLikeReturnTypes = { enabled = true },
-								enumMemberValues = { enabled = true },
-							},
-							tsserver = {
-								-- cap memory: avoids GC stalls on big repos
-								maxTsServerMemory = 8192,
-								-- whole-project type-checking ON: catches cross-file
-								-- errors live across the codebase (costs some CPU)
-								enableProjectDiagnostics = true,
-							},
-							suggest = {
-								-- auto-imports on every keystroke are the #2 lag source
-								-- on large codebases; keep insertText faster feedback
-								includeCompletionsForModuleExports = false,
-								includeCompletionsWithInsertText = true,
-								completeFunctionCalls = false,
-							},
-						},
-						javascript = {
-							inlayHints = {
-								parameterNames = { enabled = "all" },
-								parameterTypes = { enabled = true },
-								variableTypes = { enabled = true },
-								propertyDeclarationTypes = { enabled = true },
-								functionLikeReturnTypes = { enabled = true },
-								enumMemberValues = { enabled = true },
-							},
-							tsserver = {
-								maxTsServerMemory = 8192,
-								enableProjectDiagnostics = true,
-							},
-							suggest = {
-								includeCompletionsForModuleExports = false,
-								includeCompletionsWithInsertText = true,
-								completeFunctionCalls = false,
-							},
-						},
-					},
-				},
-				tailwindcss = {
-					settings = {
-						tailwindCSS = {
-							experimental = { classRegex = true },
-							validate = true,
-						},
-					},
-				},
-				cssls = {},
-				html = {},
-				jsonls = {},
-				eslint = {
-					settings = {
-						format = false, -- prettier owns formatting
-						workingDirectories = { mode = "auto" },
-					},
-				},
-				emmet_ls = {},
 			}
-
-			vim.lsp.enable("kotlin_language_server")
 
 			-- ── Mason ─────────────────────────────────────────────────────
 			require("mason").setup({
@@ -937,45 +753,28 @@ return {
 
 			local ensure_installed = vim.tbl_keys(servers)
 			ensure_installed = vim.tbl_filter(function(s)
-				-- ocamllsp ships via opam; bashls via npm (~/.local/bin)
-				return s ~= "ocamllsp" and s ~= "bashls"
+				-- bashls is often installed system-wide via npm; don't force Mason for it.
+				return s ~= "bashls"
 			end, ensure_installed)
-			-- mason package names use dashes, lspconfig server names don't
 			local mason_name = {
-				kotlin_language_server = "kotlin-language-server",
+				elixirls = "elixir-ls",
 				lua_ls = "lua-language-server",
-				rust_analyzer = "rust-analyzer",
-				tailwindcss = "tailwindcss-language-server",
-				cssls = "css-lsp",
-				html = "html-lsp",
-				jsonls = "json-lsp",
-				eslint = "eslint-lsp",
-				emmet_ls = "emmet-ls",
 			}
 			ensure_installed = vim.tbl_map(function(s)
 				return mason_name[s] or s
 			end, ensure_installed)
-			vim.list_extend(
-				ensure_installed,
-				{ "stylua", "clang-format", "gofumpt", "goimports", "ruff", "black", "prettier" }
-			)
+			vim.list_extend(ensure_installed, { "stylua", "gofumpt", "goimports", "ruff" })
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
 			require("mason-lspconfig").setup({ automatic_enable = false })
 			for server_name, server_opts in pairs(servers) do
-				-- Only register servers that actually exist on disk (ocamllsp lives in opam)
 				local starts = true
-				if type(server_opts.cmd) == "function" then
-					local resolved = server_opts.cmd()
-					starts = type(resolved) == "table" and #resolved > 0
-				elseif type(server_opts.cmd) == "table" then
-					starts = #server_opts.cmd > 0 and vim.fn.executable(server_opts.cmd[1]) == 1
+				local cmd = server_opts.cmd
+				if type(cmd) == "table" and #cmd > 0 then
+					starts = vim.fn.executable(cmd[1]) == 1
 				end
 				if not starts then
-					vim.notify(
-						server_name .. ": binary not found, LSP disabled (install via opam/mason)",
-						vim.log.levels.WARN
-					)
+					vim.notify(server_name .. ": binary not found, LSP disabled", vim.log.levels.WARN)
 				else
 					local opts = vim.tbl_deep_extend("force", {}, server_opts)
 					opts.capabilities = vim.tbl_deep_extend("force", {}, capabilities, opts.capabilities or {})
