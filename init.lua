@@ -22,7 +22,8 @@ require("display-settings")
 require("after.plugins")
 
 -- Catppuccin Mocha Blue
-vim.cmd.colorscheme("catppuccin-mocha")
+-- vim.cmd.colorscheme("catppuccin-mocha")
+vim.cmd.colorscheme("starless")
 
 -- Formatting is handled by conform.nvim (format_on_save). Keep Neoformat only for manual use.
 

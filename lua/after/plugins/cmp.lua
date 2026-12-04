@@ -276,30 +276,29 @@ return {
 			})
 
 			local function set_cmp_hl()
-				-- Strong, explicit selection highlight. Set both PmenuSel and CmpSel;
-				-- nvim-cmp maps CursorLine->CmpSel in its menu window.
-				local sel = { bg = "#89b4fa", fg = "#1e1e2e", bold = true }
+				-- Starless selection/menu colors.
+				local sel = { bg = "#64B5FF", fg = "#1D2129", bold = true }
 				vim.api.nvim_set_hl(0, "PmenuSel", sel)
 				vim.api.nvim_set_hl(0, "CmpSel", sel)
-				vim.api.nvim_set_hl(0, "Pmenu", { bg = "#1e1e2e", fg = "#cdd6f4" })
-				vim.api.nvim_set_hl(0, "CmpPmenu", { bg = "#1e1e2e", fg = "#cdd6f4" })
-				vim.api.nvim_set_hl(0, "CmpPmenuBorder", { fg = "#89b4fa", bg = "#1e1e2e" })
-				vim.api.nvim_set_hl(0, "CmpSelBorder", { fg = "#89b4fa", bg = "#1e1e2e" })
-				vim.api.nvim_set_hl(0, "CmpBorder", { fg = "#89b4fa", bg = "#1e1e2e" })
-				vim.api.nvim_set_hl(0, "CmpDoc", { bg = "#1e1e2e", fg = "#cdd6f4" })
-				vim.api.nvim_set_hl(0, "CmpDocBorder", { fg = "#89b4fa", bg = "#1e1e2e" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#cdd6f4", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#89b4fa", bold = true, bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#89b4fa", bold = true, bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#6c7086", bg = "NONE" })
-				vim.api.nvim_set_hl(0, "CmpItemAbbrDeprecated", { fg = "#6c7086", strikethrough = true, bg = "NONE" })
-				-- Selected-row variants (used by some cmp formatters/themes).
-				local sel_fg = { fg = "#1e1e2e", bold = true, bg = "NONE" }
-				local sel_match = { fg = "#1e1e2e", bold = true, bg = "NONE" }
+				vim.api.nvim_set_hl(0, "Pmenu", { bg = "#232A35", fg = "#EAF0FA" })
+				vim.api.nvim_set_hl(0, "CmpPmenu", { bg = "#232A35", fg = "#EAF0FA" })
+				vim.api.nvim_set_hl(0, "CmpPmenuBorder", { fg = "#343F52", bg = "#232A35" })
+				vim.api.nvim_set_hl(0, "CmpSelBorder", { fg = "#64B5FF", bg = "#232A35" })
+				vim.api.nvim_set_hl(0, "CmpBorder", { fg = "#343F52", bg = "#232A35" })
+				vim.api.nvim_set_hl(0, "CmpDoc", { bg = "#232A35", fg = "#EAF0FA" })
+				vim.api.nvim_set_hl(0, "CmpDocBorder", { fg = "#343F52", bg = "#232A35" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbr", { fg = "#EAF0FA", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { fg = "#64B5FF", bold = true, bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzy", { fg = "#64B5FF", bold = true, bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemMenu", { fg = "#6C7A92", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemAbbrDeprecated", { fg = "#6C7A92", strikethrough = true, bg = "NONE" })
+				-- Selected-row variants.
+				local sel_fg = { fg = "#1D2129", bold = true, bg = "NONE" }
+				local sel_match = { fg = "#1D2129", bold = true, bg = "NONE" }
 				vim.api.nvim_set_hl(0, "CmpItemAbbrSelected", sel_fg)
 				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchSelected", sel_match)
 				vim.api.nvim_set_hl(0, "CmpItemAbbrMatchFuzzySelected", sel_match)
-				vim.api.nvim_set_hl(0, "CmpItemMenuSelected", { fg = "#313244", bg = "NONE" })
+				vim.api.nvim_set_hl(0, "CmpItemMenuSelected", { fg = "#232A35", bg = "NONE" })
 				vim.api.nvim_set_hl(0, "CmpItemKindSelected", sel_fg)
 
 				local kind_colors = {
@@ -333,7 +332,7 @@ return {
 				}
 				for kind, color in pairs(kind_colors) do
 					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind, { fg = color, bg = "NONE" })
-					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind .. "Selected", { fg = "#1e1e2e", bold = true, bg = "NONE" })
+					vim.api.nvim_set_hl(0, "CmpItemKind" .. kind .. "Selected", { fg = "#1D2129", bold = true, bg = "NONE" })
 				end
 			end
 			set_cmp_hl()
